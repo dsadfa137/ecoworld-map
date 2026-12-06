@@ -165,6 +165,14 @@ function applySheet(y, animate = true) {
   const gap = innerHeight - shown - 14 - app.querySelector('.map-controls').offsetHeight - top;
   app.classList.toggle('app-hide-controls', !isDesktop() && gap < (app.classList.contains('app-hide-controls') ? 18 : 6));
 }
+function toggleMobileMapTools(visible = false, focus = false) {
+  const button = $('mobileMapTools');
+  if (!button) return;
+  const on = visible && !isDesktop() && !$('app').classList.contains('guiding');
+  $('app').classList.toggle('map-tools-open', on);
+  button.setAttribute('aria-expanded', String(on));
+  if (focus) (on ? $('mapControls').querySelector('button') : button)?.focus({ preventScroll: true });
+}
 function setSheet(name, animate = true) {
   state.sheet = name;
   sheet().dataset.state = name;
@@ -981,6 +989,18 @@ async function main() {
   map.on('click', () => { if (state.selected) deselect(); else if (state.sheet !== 'collapsed' && !isDesktop()) setSheet('collapsed'); });
   map.on('dragstart', () => { if (!isDesktop() && state.sheet === 'expanded') setSheet(state.selected ? 'half' : 'collapsed'); });
 
+  $('mobileMapTools').addEventListener('click', () => {
+    toggleMobileMapTools($('mobileMapTools').getAttribute('aria-expanded') !== 'true');
+  });
+  document.addEventListener('pointerdown', e => {
+    if (!$('app').classList.contains('map-tools-open')) return;
+    if (!e.target.closest('#mapControls,#mobileMapTools')) toggleMobileMapTools();
+  });
+  for (const id of ['viewToggle', 'outdoorFocus', 'resetView', 'locateButton']) {
+    $(id).addEventListener('click', () => {
+      if ($('app').classList.contains('map-tools-open')) toggleMobileMapTools(false, true);
+    });
+  }
   $('zoomIn').addEventListener('click', () => map.zoomIn({ duration: 250 }));
   $('zoomOut').addEventListener('click', () => map.zoomOut({ duration: 250 }));
   $('resetView').addEventListener('click', () => { deselect(); fitAll(); });
@@ -1009,10 +1029,15 @@ async function main() {
   addEventListener('popstate', () => readHash({ fly: true }));
   addEventListener('keydown', e => {
     if (e.key !== 'Escape' || $('filterDialog').open) return;
+    if ($('app').classList.contains('map-tools-open')) { toggleMobileMapTools(false, true); return; }
     if (state.selected) deselect(); else if (state.sheet !== 'collapsed') setSheet('collapsed');
   });
   let resizeTimer = 0;
-  addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => setSheet(state.sheet, false), 80); });
+  addEventListener('resize', () => {
+    if (isDesktop()) toggleMobileMapTools();
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => setSheet(state.sheet, false), 80);
+  });
 
   // 새 접속은 언제나 일반 지도 / 위에서 보기. 기존 3D·숲 링크는 명시적으로 전환한다.
   $('mapBackground').addEventListener('change', e => {

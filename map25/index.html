@@ -10,8 +10,29 @@
 <link rel="stylesheet" href="app.css?v=20261206a">
 <style>
 .map-controls{align-items:flex-end}
-.map-controls .map-background{min-height:44px;max-width:96px;padding:0 7px;border:1px solid #d5dfd8;border-radius:12px;background:#fff;color:#193b40;box-shadow:var(--shadow-sm);font:700 12px system-ui,sans-serif}
+.topbar .map-background{min-height:44px;max-width:96px;padding:0 7px;border:1px solid #d5dfd8;border-radius:12px;background:#fff;color:#193b40;box-shadow:var(--shadow-sm);font:700 12px system-ui,sans-serif}
 .map-background:focus-visible{outline:3px solid #2866c4;outline-offset:2px}
+.search-row{display:flex;gap:7px;align-items:center}
+.search-row .search{flex:1;min-width:0}
+.search-row .search input{width:100%;min-width:0}
+.mobile-map-tools{display:none}
+@media(max-width:899px){
+  .search-row .search input{padding-right:36px}
+  .mobile-map-tools{display:inline-flex;align-items:center;flex:none;min-height:44px;padding:0 9px;border:1px solid var(--line);border-radius:18px;background:#fff;color:var(--ink);font-size:13px;font-weight:700;white-space:nowrap;box-shadow:var(--shadow-sm)}
+  .mobile-map-tools[aria-expanded="true"]{background:var(--teal-soft);border-color:var(--teal)}
+  .chip-row{gap:5px}
+  .filter-button{padding:0 8px}
+  #mapControls{display:none}
+  #app.map-tools-open:not(.guiding) .topbar{z-index:41}
+  #app.map-tools-open:not(.guiding) #mapControls{
+    display:grid;grid-template-columns:repeat(3,44px);gap:6px;align-items:center;
+    position:absolute;top:calc(var(--top-h) + env(safe-area-inset-top,0px));right:12px;bottom:auto;
+    z-index:40;opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:none;
+    padding:7px;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:var(--shadow)
+  }
+  #app.map-tools-open #mapControls .zoom-group{display:contents}
+  #app.map-tools-open #mapControls button{width:44px;height:44px;box-shadow:none;border:1px solid var(--line);border-radius:8px}
+}
 </style>
 </head>
 <body>
@@ -21,6 +42,7 @@
 
   <!-- 상단: 검색 + 카테고리 칩 + 필터 -->
   <header class="topbar">
+    <div class="search-row">
     <div class="search">
       <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13Zm0 2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Zm5.6 9.2 4.2 4.2-1.4 1.4-4.2-4.2 1.4-1.4Z"/></svg>
       <input id="searchInput" type="search" placeholder="시설 이름 검색" autocomplete="off" aria-label="시설 이름 검색">
@@ -28,22 +50,24 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 5.6 5 5 5-5L18.4 7l-5 5 5 5-1.4 1.4-5-5-5 5L5.6 17l5-5-5-5L7 5.6Z"/></svg>
       </button>
     </div>
+    <select id="mapBackground" class="map-background" aria-label="지도 배경" disabled>
+      <option value="normal" selected>일반 지도</option>
+      <option value="satellite">항공사진</option>
+      <option value="illustration">그림 지도</option>
+    </select>
+    </div>
     <div class="chip-row">
       <div id="categoryChips" class="chips" role="tablist" aria-label="시설 종류"></div>
       <button id="filterButton" class="filter-button" type="button" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4V6Zm3 5h10v2H7v-2Zm3 5h4v2h-4v-2Z"/></svg>
         <span>필터</span><b id="filterCount" hidden>0</b>
       </button>
+      <button id="mobileMapTools" class="mobile-map-tools" type="button" aria-controls="mapControls" aria-expanded="false">지도 도구</button>
     </div>
   </header>
 
   <!-- 오른쪽 지도 버튼 -->
-  <div class="map-controls" role="group" aria-label="지도 조작">
-    <select id="mapBackground" class="map-background" aria-label="지도 배경" disabled>
-      <option value="normal" selected>일반 지도</option>
-      <option value="satellite">항공사진</option>
-      <option value="illustration">그림 지도</option>
-    </select>
+  <div id="mapControls" class="map-controls" role="group" aria-label="지도 조작">
     <div class="zoom-group">
       <button id="zoomIn" type="button" aria-label="확대"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5Z"/></svg></button>
       <button id="zoomOut" type="button" aria-label="축소"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v2H5v-2Z"/></svg></button>
@@ -206,6 +230,6 @@
 <script src="data/estimated-paths.js?v=20261113g"></script>
 <script src="data/wayfinding-core.js?v=20261102f"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
-<script type="module" src="app.js?v=20261206-normal1-letters1"></script>
+<script type="module" src="app.js?v=20261206-mobile2-letters1"></script>
 </body>
 </html>
