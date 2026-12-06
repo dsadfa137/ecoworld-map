@@ -607,7 +607,9 @@ function focusOutdoor() {
   map.easeTo({ center: [128.06057, 36.65340], zoom: map.getCanvas().clientWidth < 600 ? 17.65 : 18.45, pitch: CONFIG.pitch3d,
     bearing: 0, offset: [(p.left-p.right)/2, (p.top-p.bottom)/2], duration: 550 });
 }
-let backgroundMode = 'normal';
+// 첫 화면 배경: 항공사진 (2026-12-06 대표님 요청). ?bg=normal / ?bg=illustration 으로 바꿔 열 수 있다.
+// 항공사진 타일이 없으면 setBackgroundMode가 일반 지도로 되돌린다.
+let backgroundMode = ['normal', 'satellite', 'illustration'].includes(new URLSearchParams(location.search).get('bg')) ? new URLSearchParams(location.search).get('bg') : 'satellite';
 function setBackgroundMode(next, is3d = outdoorWanted) {
   const layerFor = { normal: 'base', satellite: 'satellite', illustration: 'pastel' };
   const mode = next !== 'normal' && (!layerFor[next] || !map.getLayer(layerFor[next])) ? 'normal' : next;
