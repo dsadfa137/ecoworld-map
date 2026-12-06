@@ -1,5 +1,5 @@
 {
-  "version": "20261206a",
+  "version": "20261206b",
   "origin": [
     128.0606584926447,
     36.65332241176445
@@ -122,26 +122,28 @@
       ],
       "boundsENU": [
         [
-          -7.797945022583008,
-          8.395853996276855,
-          0.0
+          -1.3024547585238384,
+          14.718033551087249,
+          0.0006002951982413407
         ],
         [
-          22.757442474365234,
-          28.75273895263672,
-          2.3319597244262695
+          17.756403948732046,
+          44.48951294394554,
+          2.332252959020657
         ]
       ],
       "source_file": "giant-forest-letters-v03.glb",
       "source_sha256": "af51d08ff447f4a5d5b4fc4d2d2f0dd0f1ae8302cd72a3cb155d67ab923091eb",
-      "web_sha256": "4785aa2d67bf90b3180bdf7d4b0861df8cc40201acb83abaa1b4bcbeefc07a10",
+      "web_sha256": "ce7ae3b074f340068c52e7486ca084b3836cac13f677aaf4eb4ffb190edcb784",
       "source_bytes": 7305424,
-      "web_bytes": 1606436,
+      "web_bytes": 1355152,
       "triangles": 136232,
-      "meshes": 20,
-      "placement": "Existing 2026-11-22 aerial interpretation layout; shared label origin; not surveyed",
+      "meshes": 16,
+      "placement": "20261206b: 11 independent aerial-picked centers; GIANT and FOREST in two bent rows; source geometry and dimensions preserved; unmeasured photo interpretation.",
       "survey_verified": false,
-      "compression": "EXT_meshopt_compression + EXT_texture_webp; geometry simplification disabled"
+      "compression": "EXT_meshopt_compression + EXT_texture_webp; geometry simplification disabled",
+      "placement_reference": "data/letters-placement.json",
+      "placement_revision": "20261206b"
     },
     {
       "id": "paperboat-pond",
@@ -534,7 +536,7 @@
         [
           21.655864715576172,
           -37.270877838134766,
-          0.0
+          0
         ],
         [
           26.15585708618164,
@@ -780,7 +782,7 @@
         [
           -17.653995513916016,
           27.719314575195312,
-          0.0
+          0
         ],
         [
           -15.655627250671387,
@@ -821,7 +823,7 @@
         [
           -19.98141860961914,
           8.521756172180176,
-          0.0
+          0
         ],
         [
           -16.916221618652344,

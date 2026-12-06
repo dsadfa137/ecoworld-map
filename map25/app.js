@@ -565,7 +565,7 @@ async function startOutdoor() {
   outdoorStarting = (async () => {
     try {
       const [mod, response] = await Promise.all([
-        import('./outdoor.js?v=20261206a'), fetch('data/outdoor-landmarks.json?v=20261206a')
+        import('./outdoor.js?v=20261206a'), fetch('data/outdoor-landmarks.json?v=20261206b')
       ]);
       if (!response.ok) throw new Error('야외시설 목록 HTTP ' + response.status);
       const manifest = await response.json();
