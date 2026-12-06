@@ -297,13 +297,29 @@ function buildStyle() {
       layers.push({ id: 'pastel-core', type: 'raster', source: 'pastelCore', minzoom: CONFIG.coreMinZoom, layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 0 } });
     }
   }
-  // 기존 실측·참고 경로를 변경하지 않는다. 일반 지도에는 공원 데이터의 path만 밝게 그린다.
+  // 일반 지도 (2026-12-06 네이버식 보강): 공원 안 걷는 길을 흰 길 + 회색 테두리로 또렷하게 그린다.
+  //  · 기록된 길(park.js 보행로·참고 동선)은 실선, 항공사진·공개지도에서 읽은 길(추정 경로·에코타운 보행로)은 가는 점선.
+  //  · 바탕 그림일 뿐 길찾기 계산·좌표는 바꾸지 않는다. 네이버 지도 자료는 쓰지 않았다.
   const kind = k => ['==', ['get', 'kind'], k];
+  const walkFeatures = [];
+  for (const f of (window.ECO_PARK?.features || [])) {
+    if (f.geometry?.type !== 'LineString') continue;
+    if (f.properties.kind === 'path' || f.properties.kind === 'reference') walkFeatures.push({ type: 'Feature', properties: { grade: 'recorded' }, geometry: f.geometry });
+  }
+  for (const fc of [window.ECO_ESTIMATED, window.ECO_ECOTOWN_WALKS]) for (const f of (fc?.features || [])) {
+    if (f.geometry?.type === 'LineString') walkFeatures.push({ type: 'Feature', properties: { grade: 'estimated' }, geometry: f.geometry });
+  }
+  sources.walknet = { type: 'geojson', data: { type: 'FeatureCollection', features: walkFeatures } };
+  const recorded = ['==', ['get', 'grade'], 'recorded'], estimated = ['==', ['get', 'grade'], 'estimated'];
+  const w = (a, b, c) => ['interpolate', ['exponential', 1.6], ['zoom'], 14, a, 17, b, 20, c];
   layers.push(
-    { id: 'normal-plazas', type: 'fill', source: 'park', filter: kind('plaza'), paint: { 'fill-color': '#e8ebdf', 'fill-opacity': 0.8, 'fill-outline-color': '#ccd5c7' } },
-    { id: 'normal-footprints', type: 'fill', source: 'park', filter: kind('building'), paint: { 'fill-color': '#deded7', 'fill-opacity': 0.9, 'fill-outline-color': '#c7ccc4' } },
-    { id: 'normal-walk-casing', type: 'line', source: 'park', filter: kind('path'), layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#aab9a6', 'line-width': ['interpolate', ['linear'], ['zoom'], 14, 2, 17, 5.5, 20, 12] } },
-    { id: 'normal-walkway', type: 'line', source: 'park', filter: kind('path'), layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fffefa', 'line-width': ['interpolate', ['linear'], ['zoom'], 14, 1, 17, 3.5, 20, 9] } }
+    { id: 'normal-wash', type: 'background', paint: { 'background-color': '#f4f5f2', 'background-opacity': 0.58 } },
+    { id: 'normal-plazas', type: 'fill', source: 'park', filter: kind('plaza'), paint: { 'fill-color': '#eef1e6', 'fill-opacity': 0.9, 'fill-outline-color': '#c9d3c4' } },
+    { id: 'normal-footprints', type: 'fill', source: 'park', filter: kind('building'), paint: { 'fill-color': '#e2e2dc', 'fill-opacity': 0.95, 'fill-outline-color': '#bfc4bd' } },
+    { id: 'normal-walk-casing-est', type: 'line', source: 'walknet', filter: estimated, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#c3c9c1', 'line-width': w(2, 5, 11) } },
+    { id: 'normal-walk-casing', type: 'line', source: 'walknet', filter: recorded, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#9fa9a0', 'line-width': w(3, 8, 17) } },
+    { id: 'normal-walkway-est', type: 'line', source: 'walknet', filter: estimated, layout: { 'line-cap': 'butt', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': w(1, 3, 7.5), 'line-dasharray': [2.2, 1.2] } },
+    { id: 'normal-walkway', type: 'line', source: 'walknet', filter: recorded, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': w(1.8, 5.4, 12.5) } }
   );
   layers.push(
     // 모델이 없는 건물은 벽+지붕 블록으로 세운다(blockFeatures). 정문 캐노피처럼 외곽 자료에 없던 부재도 여기에 들어간다.
@@ -621,7 +637,7 @@ function setBackgroundMode(next, is3d = outdoorWanted) {
   set('satellite', mode === 'satellite');
   set('pastel', mode === 'illustration');
   set('pastel-core', mode === 'illustration');
-  for (const id of ['normal-plazas', 'normal-walk-casing', 'normal-walkway']) set(id, mode === 'normal');
+  for (const id of ['normal-wash', 'normal-plazas', 'normal-walk-casing-est', 'normal-walk-casing', 'normal-walkway-est', 'normal-walkway']) set(id, mode === 'normal');
   set('normal-footprints', mode === 'normal' && !is3d);
   set('buildings', mode === 'illustration' && !is3d);
   const picker = $('mapBackground');
