@@ -40,6 +40,10 @@ export function createWayfinding(ctx) {
   // 추정 보행로(data/estimated-paths.js). 현장 기록이 아니므로 종류를 따로 둔다.
   for (const f of (window.ECO_ESTIMATED?.features || [])) features.push({ ...f, properties: { ...f.properties, type: 'estimated_path', source_name: f.properties.name } });
   const parkFC = { type: 'FeatureCollection', features };
+  // 계단 피하기 (2026-12-06): 이름에 '계단'이 들어간 선은 빼고 계산한다. 계단 여부를 따로 기록한 자료는 아직 없다.
+  const isStairLine = f => f.geometry?.type === 'LineString' && /계단/.test(f.properties.source_name || f.properties.name || '');
+  const stairLines = features.filter(isStairLine);
+  const featuresNoStairs = features.filter(f => !isStairLine(f));
 
   // 시설 규모의 지역 평면 좌표(m). 측량용이 아니다. v7.3과 같은 방식이다.
   const HOME = [ctx.center[0], ctx.center[1]], COS = Math.cos(HOME[1] * DEG);
@@ -109,11 +113,11 @@ export function createWayfinding(ctx) {
   // 이름에서 출발·도착을 읽는다. core 의 referencePair 는 '경로 1'처럼 번호가 붙은 줄을 못 읽어 따로 둔다.
   const canon = n => W.NAME_ALIASES[n] || n;
   const pairOf = f => { const m = /^(.+?)에서(?:부터)?\s*(.+?)까지/.exec(f.properties.source_name || f.properties.name || ''); return m ? [canon(m[1].trim()), canon(m[2].trim())] : null; };
-  function buildRefGraph() {
+  function buildRefGraph(list = features) {
     const pts = [], names = [], ends = [], kinds = [];
     // 종류: reference(현장 기록) · walkway(park.js 보행로) · estimated(추정 길). 추정 길은 estFactor 배만큼 멀게 쳐서 기록된 길을 먼저 쓴다.
     const kindOf = f => f.geometry.type !== 'LineString' ? null : f.properties.type === 'reference_path' && pairOf(f) ? 'reference' : f.properties.type === 'path' ? 'walkway' : f.properties.type === 'estimated_path' ? 'estimated' : null;
-    const lines = features.filter(kindOf);
+    const lines = list.filter(kindOf);
     lines.forEach((f, li) => {
       names.push(f.properties.source_name || f.properties.name); kinds.push(kindOf(f));
       const w = kinds[li] === 'estimated' ? CHAIN.estFactor : 1;
@@ -141,7 +145,8 @@ export function createWayfinding(ctx) {
     });
     return { pts, names, ends, kinds };
   }
-  const refGraph = buildRefGraph();
+  const refAll = buildRefGraph();
+  let refGraph = refAll, refNoStairs = null;
   // 한 지점에서 붙을 수 있는 점: 줄마다 가장 가까운 점 하나 (attachM 이내).
   // 그 시설 이름으로 기록된 줄이면 거리와 상관없이 그 줄의 해당 끝점에도 붙인다(기록이 그 시설까지 간 것이므로).
   function attach(p, name) {
@@ -204,6 +209,7 @@ export function createWayfinding(ctx) {
   }
   // 보행로·직접 기록이 없을 때만 이어 붙인 경로를 쓴다.
   function computeRoute(o) {
+    refGraph = st.avoidStairs ? (refNoStairs ||= buildRefGraph(featuresNoStairs)) : refAll;
     const r = o.origin && o.destination ? W.computeRoute(o) : null;
     if (!r || r.basis !== 'straight') return r;
     const c = chainRoute(o.origin, o.destination.geometry.coordinates, o.originFeature?.properties.name, o.destination.properties.name);
@@ -211,10 +217,10 @@ export function createWayfinding(ctx) {
   }
 
   // ---------------------------------------------------------- 상태
-  const st = { destId: null, originId: '__me', result: null, steps: [], arrived: false, open: false };
+  const st = { destId: null, originId: '__me', result: null, steps: [], arrived: false, open: false, avoidStairs: false };
   // 길 안내 보기 상태 (아래 '길 안내 보기' 절에서 쓴다)
   const GUIDE = { pitch: 60, zoom: 18.6, stepM: 30, aheadM: 18 };
-  const gd = { on: false, along: 0, cum: [0], total: 0, prev: null, marker: null, watch: null, live: false };
+  const gd = { on: false, along: 0, cum: [0], total: 0, prev: null, marker: null, watch: null, live: false, marks: [], stairs: [], said: new Set(), voice: false, voicePref: null, headingOn: false, heading: null };
   const poi = id => features.find(f => f.properties.type === 'poi' && f.properties.id === id) || null;
   function originFeature() {
     if (st.originId !== '__me') return poi(st.originId);
@@ -223,7 +229,7 @@ export function createWayfinding(ctx) {
   }
   const options = () => {
     const of = originFeature();
-    return { origin: of?.geometry.coordinates, destination: poi(st.destId), originFeature: of, features, graph, xy, ll, nearest, route, outside: false };
+    return { origin: of?.geometry.coordinates, destination: poi(st.destId), originFeature: of, features: st.avoidStairs ? featuresNoStairs : features, graph, xy, ll, nearest, route, outside: false };
   };
 
   // 목록·상세의 '걸어서 N분'에 쓴다. 내 위치가 없으면 null.
@@ -308,7 +314,7 @@ export function createWayfinding(ctx) {
     st.arrived = false;
     drawRoute(st.result);
     render();
-    if (gd.on) { measure(); guideCamera(); }
+    if (gd.on) { measure(); measureMarks(); guideCamera(); }
     else if (fit) fitRoute();
   }
 
@@ -339,6 +345,7 @@ export function createWayfinding(ctx) {
     sum.append(el('p', 'wf-note', r.estimated ? '현장에서 기록한 길에 추정 경로를 이어 붙였어요.' : r.chained ? '현장에서 기록한 참고 동선을 이어 붙였어요.' : BASIS_NOTE[r.basis]));
     if (r.estimated) sum.append(el('p', 'wf-note wf-est', `보라색 점선 약 ${formatDistance(r.estimatedM)}는 [추정 경로]예요. 항공사진과 공개 지도에서 읽은 길이라 실제와 다를 수 있어요. 막혀 있으면 현장 안내판을 따라 주세요.`));
     if (r.basis === 'reference' && r.referenceName) sum.append(el('p', 'wf-note', `기록: ${r.referenceName}`));
+    if (st.avoidStairs) sum.append(el('p', 'wf-note', '계단으로 기록된 길을 빼고 계산했어요. 기록되지 않은 계단이 있을 수 있어요.'));
     if (r.referenceNames?.some(n => n.includes('계단'))) sum.append(el('p', 'wf-note wf-chain', '계단 구간이 있어요. 유모차·휠체어는 다른 길을 이용해 주세요.'));
     if (r.startGap) sum.append(el('p', 'wf-note wf-chain', `출발지에서 경로 시작점까지 약 ${formatDistance(r.startGap)}는 기록된 길이 없어요. 선이 시작되는 곳까지 현장 안내판을 따라 주세요.`));
     if (r.endGap) sum.append(el('p', 'wf-note wf-chain', `경로 끝에서 목적지까지 약 ${formatDistance(r.endGap)}는 기록된 길이 없어요. 가까이 가면 현장 안내판을 확인해 주세요.`));
@@ -391,7 +398,11 @@ export function createWayfinding(ctx) {
     if (dest) {
       st.arrived = W.hasArrived(coords, dest.geometry.coordinates, ctx.accuracy());
       if (st.arrived) { $('wfArrival').hidden = false; drawRoute(null); if (gd.on) guideArrived(); return; }
-      if (!st.result || W.needsRecalculation(coords, st.result)) calculate({ fit: false });
+      if (!st.result || W.needsRecalculation(coords, st.result)) {
+        const wasGuiding = gd.on && !!st.result;
+        calculate({ fit: false });
+        if (wasGuiding) { showAlert('경로를 벗어나 새 경로를 찾았어요.'); say('경로를 벗어나 새 경로로 안내합니다.'); }
+      }
       else render();
       if (gd.on && st.result) { gd.along = alongOf(coords); guideCamera(); }
     }
@@ -476,25 +487,123 @@ export function createWayfinding(ctx) {
     if (gDist(a, b) > 1) return gBearing(a, b);
     return gBearing(pointAt(gd.along - GUIDE.aheadM), a);   // 끝에 다다르면 오던 방향을 유지한다
   }
+  // ---- 안내 화면 보강 (2026-12-06): 위 안내 띠(다음 꺾이는 곳까지 거리·방향) · 남은 시간·도착 예정 시각 · 진행 막대
+  //      · 음성 안내 · 휴대폰 방향으로 지도 돌리기 · 경로 이탈 알림 · 계단 구간 알림. 네이버 지도 도보 길안내의 흐름을 참고했고 모양은 우리 지도 것이다.
+  //      음성은 브라우저 내장 기능, 방향은 휴대폰 센서를 쓴다(비용 없음). 실기기·현장 확인 전이다.
+  const TURN_ICON = {
+    straight: 'M12 3 5 11h4.5v10h5V11H19L12 3Z',
+    left: 'M9 4 2 10.5 9 17v-4.5h6.5V21h5v-8.5a5 5 0 0 0-5-5H9V4Z',
+    right: 'M15 4l7 6.5-7 6.5v-4.5H8.5V21h-5v-8.5a5 5 0 0 1 5-5H15V4Z',
+    uturn: 'M7 21V10a6 6 0 0 1 12 0v4h3l-5.5 6-5.5-6h3v-4a1 1 0 0 0-2 0v11H7Z',
+    arrive: 'M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z',
+    stairs: 'M3 20v-3h4v-4h4V9h4V5h6v3h-3v4h-4v4h-4v4H3Z'
+  };
+  const turnKind = t => /되돌아/.test(t) ? 'uturn' : /왼쪽/.test(t) ? 'left' : /오른쪽/.test(t) ? 'right' : /목적지/.test(t) ? 'arrive' : 'straight';
+  const TURN_WORD = { left: '왼쪽으로', right: '오른쪽으로', uturn: '되돌아가는 방향으로', arrive: '목적지 부근', straight: '직진' };
+  // 단계마다 경로 위 위치(m)를 미리 잰다. 계단 선에 6 m 이내로 붙는 곳도 미리 찾아 둔다.
+  function measureMarks() {
+    gd.marks = st.steps.map(s => ({ at: s.point ? alongOf(s.point) : gd.total, kind: turnKind(s.text), text: s.text }));
+    gd.stairs = [];
+    const c = st.result?.coordinates || [];
+    if (stairLines.length) {
+      let inRun = false;
+      for (let i = 0; i < c.length; i++) {
+        const near = stairLines.some(f => f.geometry.coordinates.some(q => gDist(q, c[i]) <= 6));
+        if (near && !inRun) gd.stairs.push(gd.cum[i]);
+        inRun = near;
+      }
+    }
+    gd.said = new Set();
+  }
+  // ---- 음성
+  const canSpeak = 'speechSynthesis' in window;
+  function say(text, key) {
+    if (!gd.voice || !canSpeak || (key && gd.said?.has(key))) return;
+    if (key) gd.said.add(key);
+    try { const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; u.rate = 1.02; speechSynthesis.speak(u); } catch { /* 음성을 못 내면 화면 안내만 */ }
+  }
+  function setVoice(on) {
+    gd.voice = on && canSpeak;
+    const b = $('guideVoice'); b.setAttribute('aria-pressed', String(gd.voice)); b.classList.toggle('off', !gd.voice);
+    b.setAttribute('aria-label', gd.voice ? '음성 안내 끄기' : '음성 안내 켜기');
+    if (!gd.voice && canSpeak) speechSynthesis.cancel();
+  }
+  function showAlert(text, ms = 3500) {
+    const a = $('guideAlert'); a.textContent = text; a.hidden = false;
+    clearTimeout(gd.alertT); gd.alertT = setTimeout(() => { a.hidden = true; }, ms);
+  }
+  const minutesOf = m => Math.max(1, Math.ceil(m / W.SPEED));
+  const clock = ms => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
   function guideText() {
     const remain = Math.max(0, gd.total - gd.along);
-    $('guideRemain').textContent = remain < 8 ? '목적지 부근' : `남은 거리 ${formatDistance(remain)}`;
-    let text = '';
-    for (const s of st.steps) { if (s.point && alongOf(s.point) >= gd.along - 5) { text = s.text; break; } }
-    $('guideStep').textContent = remain < 8 ? '목적지 부근이에요. 현장 안내판을 확인해 주세요.' : (text || '경로를 따라 이동해 주세요.');
+    const near = remain < 8;
+    // 아래 띠: 남은 시간 · 도착 예정 시각 · 남은 거리 · 진행 막대
+    // 선 끝에서 목적지까지 선으로 긋지 않은 거리(endGap)도 남은 시간에 넣는다 — 길찾기 요약과 같은 기준
+    const remainAll = remain + (st.result?.endGap || 0);
+    $('guideTime').textContent = near ? '도착' : `${minutesOf(remainAll)}분`;
+    $('guideArrive').textContent = near ? '' : `${clock(Date.now() + minutesOf(remainAll) * 60000)} 도착 예정`;
+    $('guideRemain').textContent = near ? '목적지 부근' : formatDistance(remainAll);
+    $('guideProgress').style.width = (gd.total ? Math.min(100, gd.along / gd.total * 100) : 0).toFixed(1) + '%';
+    // 위 띠: 다음 꺾이는 곳
+    const next = (gd.marks || []).find(m => m.at >= gd.along - 3);
+    let kind = 'straight', dist = remain, text = '경로를 따라 이동해 주세요.';
+    if (near) { kind = 'arrive'; dist = 0; text = '목적지 부근이에요. 현장 안내판을 확인해 주세요.'; }
+    else if (next) { kind = next.kind; dist = Math.max(0, next.at - gd.along); text = next.text; }
+    const stairAhead = (gd.stairs || []).find(a => a >= gd.along - 2 && a - gd.along <= 40);
+    const icon = stairAhead != null && !near ? 'stairs' : kind;
+    $('guideTurnIcon').querySelector('path').setAttribute('d', TURN_ICON[icon]);
+    $('guideTurn').dataset.kind = icon;
+    $('guideTurnDist').textContent = near ? '도착' : stairAhead != null ? (stairAhead - gd.along < 5 ? '계단 구간' : `${Math.round(stairAhead - gd.along)}m 앞 계단`) : kind === 'straight' ? `${formatDistance(dist)} 직진` : `${formatDistance(dist)} 앞 ${TURN_WORD[kind]}`;
+    $('guideStep').textContent = text;
     $('guidePrev').disabled = gd.along <= 0; $('guideNext').disabled = gd.along >= gd.total;
+    // 음성: 꺾이는 곳 25 m 앞, 계단 30 m 앞, 도착 — 한 번씩만
+    if (near) say('목적지 부근에 도착했어요. 안내를 마칩니다.', 'arrive');
+    else {
+      if (stairAhead != null) say(stairAhead - gd.along < 5 ? '계단 구간이에요. 발밑을 조심하세요.' : `${Math.round((stairAhead - gd.along) / 5) * 5}미터 앞에 계단이 있어요.`, 'stair' + stairAhead);
+      if (next && kind !== 'arrive' && dist <= 25) say(`${Math.max(5, Math.round(dist / 5) * 5)}미터 앞에서 ${TURN_WORD[kind]} 가세요.`, 'turn' + next.at);
+    }
+  }
+  // ---- 휴대폰 방향
+  function onOrient(e) {
+    let h = null;
+    if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;           // iOS
+    else if (e.absolute && typeof e.alpha === 'number') h = (360 - e.alpha) % 360;        // Android (절대 방향)
+    if (h == null) return;
+    gd.headingSeen = true;
+    gd.heading = gd.heading == null ? h : gd.heading + ((((h - gd.heading) % 360) + 540) % 360 - 180) * 0.25;   // 흔들림 줄이기
+    const now = performance.now();
+    if (gd.on && now - (gd.headT || 0) > 120) { gd.headT = now; map.jumpTo({ bearing: gd.heading }); }
+  }
+  async function setHeading(on) {
+    const b = $('guideHeading');
+    if (on) {
+      try {
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+          if (await DeviceOrientationEvent.requestPermission() !== 'granted') { toast('방향 센서 사용이 허용되지 않았어요.'); on = false; }
+        } else if (typeof DeviceOrientationEvent === 'undefined') { toast('이 기기에서는 방향 센서를 쓸 수 없어요.'); on = false; }
+      } catch { toast('방향 센서를 켜지 못했어요.'); on = false; }
+    }
+    gd.headingOn = on; gd.heading = null; gd.headingSeen = false;
+    b.setAttribute('aria-pressed', String(on)); b.classList.toggle('on', on);
+    removeEventListener('deviceorientationabsolute', onOrient); removeEventListener('deviceorientation', onOrient);
+    if (on) {
+      addEventListener('deviceorientationabsolute', onOrient); addEventListener('deviceorientation', onOrient);
+      toast('휴대폰이 향한 방향으로 지도를 돌려요.');
+      setTimeout(() => { if (gd.headingOn && !gd.headingSeen) { toast('방향 센서 신호가 없어 경로 방향으로 돌려요.'); setHeading(false); } }, 3000);
+    } else if (gd.on) guideCamera();
   }
   function guideCamera(animate = true) {
     if (!gd.on || !st.result?.coordinates?.length) return;
     const p = pointAt(gd.along);
     if (!gd.live) gd.marker?.setLngLat(p);
     // 따라가는 점을 화면 아래쪽에 둔다. 갈 길이 화면 위쪽에 넓게 보인다.
-    map.easeTo({ center: p, zoom: GUIDE.zoom, pitch: GUIDE.pitch, bearing: guideBearing(), offset: [0, Math.round(innerHeight * 0.16)], duration: animate ? 700 : 0 });
+    const bearing = gd.headingOn && gd.heading != null ? gd.heading : guideBearing();
+    map.easeTo({ center: p, zoom: GUIDE.zoom, pitch: GUIDE.pitch, bearing, offset: [0, Math.round(innerHeight * 0.12)], duration: animate ? 700 : 0 });
+    if (gd.marker) gd.marker.getElement().style.setProperty('--rot', (guideBearing() - bearing) + 'deg');
     guideText();
   }
   function guideArrived() {
-    $('guideRemain').textContent = '도착';
-    $('guideStep').textContent = '도착했어요. 안내를 끝내 주세요.';
+    gd.along = gd.total; guideText();
   }
   function startGuide() {
     const r = st.result;
@@ -503,21 +612,26 @@ export function createWayfinding(ctx) {
     gd.on = true; gd.live = st.originId === '__me' && !!ctx.user();
     measure();
     gd.along = gd.live ? alongOf(ctx.user()) : 0;
+    measureMarks();
     ctx.set3d(true, false);                       // 건물은 입체로 세운다
     ctx.app.classList.add('guiding');
     $('guideDest').textContent = ctx.byId(st.destId)?.name || '';
-    $('guideChip').textContent = `길 안내 중 · ${r.estimated ? '[추정 경로] 포함' : r.label}`;
-    $('guideChip').hidden = false; $('guideBar').hidden = false;
-    if (!gd.live) {
+    $('guideBasis').textContent = `${r.estimated ? '[추정 경로] 포함' : r.label}${st.avoidStairs ? ' · 계단 피함' : ''}`;
+    $('guideTurn').hidden = false; $('guideBar').hidden = false;
+    {
       const d = el('div', 'guide-me'); d.setAttribute('aria-label', '안내 위치');
-      gd.marker = new maplibregl.Marker({ element: d }).setLngLat(pointAt(0)).addTo(map);
-    } else if (navigator.geolocation) {
+      d.append(el('i', 'guide-me-cone'));
+      if (!gd.live) gd.marker = new maplibregl.Marker({ element: d }).setLngLat(pointAt(0)).addTo(map);
+    }
+    if (gd.live && navigator.geolocation) {
       // 안내 중에만 위치를 이어서 받는다. 끝내면 바로 멈춘다. 저장·전송은 하지 않는다.
       gd.watch = navigator.geolocation.watchPosition(
         pos => ctx.trackUser([pos.coords.longitude, pos.coords.latitude], pos.coords.accuracy),
         () => { /* 위치를 못 받으면 마지막 위치에 머문다. 이전·다음 단추로 볼 수 있다 */ },
         { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
     }
+    setVoice(gd.voicePref ?? true);
+    say(`${ctx.byId(st.destId)?.name || '목적지'}까지 안내를 시작합니다. 약 ${minutesOf(gd.total - gd.along + (r.endGap || 0))}분 걸려요.`, 'start');
     guideCamera();
     ctx.app.style.setProperty('--guide-h', $('guideBar').offsetHeight + 'px');   // 출처 표시를 안내 띠 위로 올린다
     $('guideEnd').focus({ preventScroll: true });
@@ -526,9 +640,11 @@ export function createWayfinding(ctx) {
     if (!gd.on) return;
     gd.on = false;
     if (gd.watch != null) { navigator.geolocation.clearWatch(gd.watch); gd.watch = null; }
+    if (gd.headingOn) setHeading(false);
+    if (canSpeak) speechSynthesis.cancel();
     gd.marker?.remove(); gd.marker = null;
     ctx.app.classList.remove('guiding');
-    $('guideChip').hidden = true; $('guideBar').hidden = true;
+    $('guideChip').hidden = true; $('guideBar').hidden = true; $('guideTurn').hidden = true; $('guideAlert').hidden = true;
     if (restore) {
       map.stop();
       map.jumpTo({ bearing: 0 });
@@ -537,7 +653,10 @@ export function createWayfinding(ctx) {
     }
   }
   $('wfGuide').addEventListener('click', startGuide);
+  $('wfNoStairs').addEventListener('change', e => { st.avoidStairs = e.target.checked; calculate(); });
   $('guideEnd').addEventListener('click', () => stopGuide());
+  $('guideVoice').addEventListener('click', () => { if (!canSpeak) return toast('이 브라우저는 음성 안내를 지원하지 않아요.'); gd.voicePref = !gd.voice; setVoice(gd.voicePref); toast(gd.voice ? '음성 안내를 켰어요.' : '음성 안내를 껐어요.'); });
+  $('guideHeading').addEventListener('click', () => setHeading(!gd.headingOn));
   $('guideNext').addEventListener('click', () => { gd.along = Math.min(gd.total, gd.along + GUIDE.stepM); guideCamera(); });
   $('guidePrev').addEventListener('click', () => { gd.along = Math.max(0, gd.along - GUIDE.stepM); guideCamera(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && gd.on) { e.stopPropagation(); stopGuide(); } }, true);

@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#12675e">
 <title>에코월드 시설 지도</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@6.15.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="app.css?v=20261206a">
+<link rel="stylesheet" href="app.css?v=20261206nav2">
 <style>
 .map-controls{align-items:flex-end}
 .topbar .map-background{min-height:44px;max-width:96px;padding:0 7px;border:1px solid #d5dfd8;border-radius:12px;background:#fff;color:#193b40;box-shadow:var(--shadow-sm);font:700 12px system-ui,sans-serif}
@@ -164,8 +164,9 @@
         </p>
       </div>
 
+      <label class="wf-opt"><input id="wfNoStairs" type="checkbox"> <span>계단 피하기 <small>유모차·휠체어</small></span></label>
       <div id="wfSummary" class="wf-summary"></div>
-      <button id="wfGuide" type="button" class="primary wf-guide" hidden>지도에서 따라가기</button>
+      <button id="wfGuide" type="button" class="primary wf-guide" hidden>안내 시작</button>
       <p id="wfWarning" class="wf-warning" role="status" hidden></p>
       <div id="wfArrival" class="wf-arrival" role="status" hidden>
         <strong>도착했어요</strong>
@@ -186,13 +187,32 @@
 
   <!-- 길 안내 보기: 지도를 기울이고 가는 방향을 위로 돌려 경로를 따라간다 -->
   <div id="guideChip" class="guide-chip" hidden></div>
+  <!-- 위 안내 띠: 다음 꺾이는 곳까지 남은 거리와 방향 (2026-12-06, 도보 길안내 흐름 참고) -->
+  <section id="guideTurn" class="guide-turn" aria-label="다음 안내" hidden>
+    <span id="guideTurnIcon" class="guide-turn-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 5 11h4.5v10h5V11H19L12 3Z"/></svg></span>
+    <div class="guide-turn-text">
+      <b id="guideTurnDist"></b>
+      <span id="guideStep" class="guide-step" role="status" aria-live="polite"></span>
+    </div>
+  </section>
+  <p id="guideAlert" class="guide-alert" role="alert" hidden></p>
   <section id="guideBar" class="guide-bar" aria-label="길 안내" hidden>
-    <div class="guide-main"><b id="guideDest"></b><span id="guideRemain"></span></div>
-    <p id="guideStep" class="guide-step" role="status" aria-live="polite"></p>
+    <div class="guide-main">
+      <div class="guide-eta"><b id="guideTime"></b><span id="guideArrive"></span></div>
+      <span id="guideRemain"></span>
+    </div>
+    <div class="guide-progress" aria-hidden="true"><i id="guideProgress"></i></div>
+    <p class="guide-dest-line"><span id="guideBasis"></span> · <b id="guideDest"></b></p>
     <div class="guide-actions">
       <button id="guidePrev" type="button" class="ghost" aria-label="경로 앞쪽으로 되돌아가 보기">이전</button>
       <button id="guideNext" type="button" class="ghost" aria-label="경로를 따라 앞으로 가 보기">다음</button>
-      <button id="guideEnd" type="button" class="primary">안내 끝내기</button>
+      <button id="guideVoice" type="button" class="ghost guide-tool" aria-pressed="true" aria-label="음성 안내 끄기">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4ZM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6Z"/></svg>
+      </button>
+      <button id="guideHeading" type="button" class="ghost guide-tool" aria-pressed="false" aria-label="휴대폰 방향으로 지도 돌리기">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm0 2-3.5 9.5L12 14l3.5 1.5L12 6Z"/></svg>
+      </button>
+      <button id="guideEnd" type="button" class="primary" aria-label="안내 끝내기">종료</button>
     </div>
   </section>
 
@@ -230,6 +250,6 @@
 <script src="data/estimated-paths.js?v=20261113g"></script>
 <script src="data/wayfinding-core.js?v=20261102f"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
-<script type="module" src="app.js?v=20261206-mobile2-letters1"></script>
+<script type="module" src="app.js?v=20261206-mobile2-letters1-nav"></script>
 </body>
 </html>

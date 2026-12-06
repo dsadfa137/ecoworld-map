@@ -259,7 +259,39 @@ legend{font-weight:700;font-size:14px;color:var(--ink-2);padding:8px 0}
 .guide-actions{display:flex;gap:8px}
 .guide-actions .ghost{flex:1;min-height:46px;border-radius:14px;font-weight:700}
 .guide-actions .primary{flex:1.4}
-.guide-me{width:22px;height:22px;border-radius:50%;background:#e8590c;border:3px solid #fff;box-shadow:0 0 0 8px rgba(232,89,12,.2),0 1px 4px rgba(0,0,0,.3)}
+.guide-me{width:22px;height:22px;border-radius:50%;background:#e8590c;border:3px solid #fff;position:relative;box-shadow:0 0 0 8px rgba(232,89,12,.2),0 1px 4px rgba(0,0,0,.3)}
+/* ---- 안내 화면 보강 (2026-12-06): 위 안내 띠 · 남은 시간 · 진행 막대 · 음성/방향 버튼 · 이탈 알림 · 계단 피하기 */
+.guide-me-cone{position:absolute;left:50%;top:50%;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;
+  border-bottom:16px solid rgba(232,89,12,.55);transform:translate(-50%,-150%) rotate(var(--rot,0deg));transform-origin:50% 150%}
+.guide-turn{position:absolute;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:41;display:flex;align-items:center;gap:12px;
+  background:var(--teal);color:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 8px 24px rgba(18,40,44,.3)}
+.guide-turn[hidden],.guide-alert[hidden]{display:none}
+.guide-turn-icon{flex:none;width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center}
+.guide-turn-icon svg{width:34px;height:34px;fill:#fff}
+.guide-turn[data-kind=stairs]{background:#b35c00}
+.guide-turn[data-kind=arrive]{background:#c2255c}
+.guide-turn-text{min-width:0;display:flex;flex-direction:column;gap:2px}
+.guide-turn-text b{font-size:22px;line-height:1.2;letter-spacing:-.3px}
+.guide-turn .guide-step{color:rgba(255,255,255,.88);font-size:13.5px;line-height:1.4;min-height:0}
+.guide-alert{position:absolute;left:50%;top:calc(98px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:42;margin:0;
+  background:#c92a2a;color:#fff;font-weight:700;font-size:14px;padding:9px 16px;border-radius:999px;box-shadow:var(--shadow-sm);white-space:nowrap}
+.guide-eta{display:flex;align-items:baseline;gap:8px;min-width:0}
+.guide-main .guide-eta b{font-size:26px;color:var(--ink);letter-spacing:-.4px}
+.guide-eta span{font-size:14px;font-weight:600;color:var(--ink-2)}
+.guide-progress{height:6px;border-radius:99px;background:var(--teal-soft);overflow:hidden}
+.guide-progress i{display:block;height:100%;width:0;background:var(--teal);border-radius:99px;transition:width .5s var(--ease)}
+.guide-dest-line{margin:0;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.guide-dest-line b{color:var(--ink);font-size:13px}
+.guide-actions .guide-tool{flex:0 0 46px;padding:0;display:grid;place-items:center}
+.guide-tool svg{width:22px;height:22px;fill:currentColor}
+.guide-tool.off{color:var(--muted);opacity:.65}
+.guide-tool.on{background:var(--teal-soft);color:var(--teal)}
+.wf-opt{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink);margin:2px 0 8px;min-height:40px;cursor:pointer}
+.wf-opt input{width:20px;height:20px;accent-color:var(--teal)}
+.wf-opt small{color:var(--muted);font-weight:500}
+@media (min-width:900px){.guide-turn{left:24px;right:auto;width:420px}}
+/* 안내 중에는 야외 3D 안내 표시를 아래로 내려 위 안내 띠와 겹치지 않게 한다 */
+.guiding .outdoor-notice{top:calc(104px + env(safe-area-inset-top,0px))!important}
 @media (min-width:900px){.guide-bar{left:auto;right:24px;width:380px;bottom:24px}}
 /* 길 안내 중에는 출처 표시를 안내 띠 바로 위에 둔다 (--guide-h 는 안내 띠 높이) */
 .guiding .maplibregl-ctrl-bottom-left{bottom:calc(var(--guide-h,190px) + 18px)!important;left:0}
