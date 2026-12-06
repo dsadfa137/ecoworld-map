@@ -7,7 +7,6 @@
 const R = 6371008.8, DEG = Math.PI / 180;
 const BASIS_NOTE = {
   walkway: '등록된 보행로를 따라 계산했어요.',
-  reference: '현장에서 기록한 참고 동선이에요.',
   straight: '이 구간은 등록된 길이 없어 직선 방향만 알려 드려요. 현장 안내판을 따라 주세요.'
 };
 const BASIS_COLOR = { walkway: '#2f8f7d', reference: '#c98a2e', straight: '#9a7fc0', estimated: '#7048e8' };
@@ -203,7 +202,7 @@ export function createWayfinding(ctx) {
     const gaps = (startGap > CHAIN.stubM ? startGap : 0) + (endGap > CHAIN.stubM ? endGap : 0);
     if (meters < gaps || coordinates.length < 2) return null;
     const onlyWalkway = !hasEst && idx.every(i => refGraph.kinds[refGraph.pts[i].line] === 'walkway');
-    return { basis: onlyWalkway ? 'walkway' : 'reference', label: hasEst ? '추정 경로 포함' : onlyWalkway ? '보행로 경로' : chained ? '참고 동선 이어 붙임' : '참고 동선', coordinates, distance: meters + gaps, chained, referenceNames: used, joins: joinPoints.length, joinPoints,
+    return { basis: onlyWalkway ? 'walkway' : 'reference', label: '도보 경로', coordinates, distance: meters + gaps, chained, referenceNames: used, joins: joinPoints.length, joinPoints,
       estimated: hasEst, estimatedM, parts: drawParts,
       startGap: startGap > CHAIN.stubM ? startGap : 0, endGap: endGap > CHAIN.stubM ? endGap : 0 };
   }
@@ -336,23 +335,17 @@ export function createWayfinding(ctx) {
     }
     const minutes = Math.max(1, Math.ceil((r.basis === 'straight' ? r.distance * 1.3 : r.distance) / W.SPEED));
     const head = el('p', 'wf-head');
-    head.append(el('b', 'wf-basis ' + (r.estimated ? 'estimated' : r.basis), r.estimated ? '[추정 경로] 포함' : r.label));
+    head.append(el('b', 'wf-basis ' + (r.basis === 'straight' ? 'straight' : 'walkway'), r.basis === 'straight' ? r.label : '도보 경로'));
     // 길이 없는 구간은 '걸어서 몇 분'이라고 말하지 않는다. 그 수치가 길이 있다는 뜻으로 읽힌다.
     head.append(el('span', 'wf-figure', r.basis === 'straight'
       ? `직선 거리 ${formatDistance(r.distance)}`
       : `${formatDistance(r.distance)} · 걸어서 약 ${minutes}분`));
     sum.append(head);
-    sum.append(el('p', 'wf-note', r.estimated ? '현장에서 기록한 길에 추정 경로를 이어 붙였어요.' : r.chained ? '현장에서 기록한 참고 동선을 이어 붙였어요.' : BASIS_NOTE[r.basis]));
-    if (r.estimated) sum.append(el('p', 'wf-note wf-est', `보라색 점선 약 ${formatDistance(r.estimatedM)}는 [추정 경로]예요. 항공사진과 공개 지도에서 읽은 길이라 실제와 다를 수 있어요. 막혀 있으면 현장 안내판을 따라 주세요.`));
-    if (r.basis === 'reference' && r.referenceName) sum.append(el('p', 'wf-note', `기록: ${r.referenceName}`));
+    if (r.basis === 'straight') sum.append(el('p', 'wf-note', BASIS_NOTE.straight));
     if (st.avoidStairs) sum.append(el('p', 'wf-note', '계단으로 기록된 길을 빼고 계산했어요. 기록되지 않은 계단이 있을 수 있어요.'));
     if (r.referenceNames?.some(n => n.includes('계단'))) sum.append(el('p', 'wf-note wf-chain', '계단 구간이 있어요. 유모차·휠체어는 다른 길을 이용해 주세요.'));
     if (r.startGap) sum.append(el('p', 'wf-note wf-chain', `출발지에서 경로 시작점까지 약 ${formatDistance(r.startGap)}는 기록된 길이 없어요. 선이 시작되는 곳까지 현장 안내판을 따라 주세요.`));
     if (r.endGap) sum.append(el('p', 'wf-note wf-chain', `경로 끝에서 목적지까지 약 ${formatDistance(r.endGap)}는 기록된 길이 없어요. 가까이 가면 현장 안내판을 확인해 주세요.`));
-    if (r.chained) {
-      sum.append(el('p', 'wf-note wf-chain', `기록된 동선 ${r.referenceNames.length}개를 이어 붙인 경로예요. 이어지는 ${r.joins}곳은 현장에서 확인하지 않았어요. 막혀 있으면 현장 안내판을 따라 주세요.`));
-      sum.append(el('p', 'wf-note', `기록: ${r.referenceNames.join(' → ')}`));
-    }
 
     // 운영 종료 경고 — 운영 자료가 들어오면 도착 시각 기준으로도 알린다.
     const w = W.operatingWarning({ status: dest.status, hours: dest.hours, checkedMs: dest.checkedMs, validUntilMs: dest.validUntilMs }, minutes);
@@ -623,7 +616,7 @@ export function createWayfinding(ctx) {
     // 길안내는 평면 지도로 한다(2026-12-07 대표님 결정). 3D 모델이 바탕 지도와 따로 떠 보여서다. '3D 보기'는 그대로 쓸 수 있다.
     ctx.app.classList.add('guiding');
     $('guideDest').textContent = ctx.byId(st.destId)?.name || '';
-    $('guideBasis').textContent = `${r.estimated ? '[추정 경로] 포함' : r.label}${st.avoidStairs ? ' · 계단 피함' : ''}`;
+    $('guideBasis').textContent = `${r.basis === 'straight' ? r.label : '도보 경로'}${st.avoidStairs ? ' · 계단 피함' : ''}`;
     $('guideTurn').hidden = false; $('guideBar').hidden = false;
     {
       const d = el('div', 'guide-me'); d.setAttribute('aria-label', '안내 위치');

@@ -29,10 +29,10 @@
    for(const a of starts)for(const b of ends){const p=route(a,b,graph);if(!p?.length)continue;
     // Only these short, measured endpoint links are allowed. Including them in
     // the geometry keeps the initial and continuously updated distances equal.
-    const coordinates=unique([origin.slice(),...p.map(ll),target.slice()]),meters=length(coordinates);if(!best||meters<best.distance)best={basis:'walkway',label:'보행로 경로',coordinates,distance:meters,endpointGap:a.d+b.d};}
+    const coordinates=unique([origin.slice(),...p.map(ll),target.slice()]),meters=length(coordinates);if(!best||meters<best.distance)best={basis:'walkway',label:'도보 경로',coordinates,distance:meters,endpointGap:a.d+b.d};}
    if(best)return best;
   }
-  if(!outside){const ref=referenceRoute(originFeature||inferOriginFeature(origin,features),destination,features);if(ref)return {basis:'reference',label:'참고 동선',coordinates:unique(ref.coordinates),distance:length(ref.coordinates),referenceId:ref.feature.properties.id,referenceName:ref.feature.properties.source_name,reverse:ref.reverse};}
+  if(!outside){const ref=referenceRoute(originFeature||inferOriginFeature(origin,features),destination,features);if(ref)return {basis:'reference',label:'도보 경로',coordinates:unique(ref.coordinates),distance:length(ref.coordinates),referenceId:ref.feature.properties.id,referenceName:ref.feature.properties.source_name,reverse:ref.reverse};}
   return {basis:'straight',label:'직선 방향',coordinates:[origin.slice(),target.slice()],distance:distance(origin,target),directionOnly:true};
  }
  function travelInfo(options){const r=computeRoute(options);if(!r)return null;const minutes=Math.max(1,Math.ceil((r.basis==='straight'?r.distance*1.3:r.distance)/SPEED));return {distance:r.distance,minutes,basis:r.basis,text:(r.basis==='straight'?'직선 기준 약 ':'걸어서 약 ')+minutes+'분'};}
