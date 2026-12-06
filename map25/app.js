@@ -1,7 +1,7 @@
 // 에코월드 시설 지도 — 지도 핀 선택 → 바텀시트, 확대/축소, 카테고리 필터, 핀 묶음, 내 위치
 // 데이터: data/facilities.js(window.ECO_FACILITIES) 또는 ?data=<JSON 주소>. 외부 테마파크 서버는 쓰지 않는다.
 import * as maplibregl from 'https://cdn.jsdelivr.net/npm/maplibre-gl@6.15.0/dist/maplibre-gl.mjs';
-import { createWayfinding } from './wayfinding.js?v=20261207a11y';
+import { createWayfinding } from './wayfinding.js?v=20261207d1';
 import { createStreetView } from './streetview.js?v=20261207a11y';
 
 const CONFIG = {
@@ -807,7 +807,7 @@ function renderChips() {
     box.append(b);
   }
 }
-function statusNode(f) { return el('span', `status ${f.status}`, STATUS_LABEL[f.status]); }
+function statusNode(f) { return f.status === 'unknown' ? document.createTextNode('') : el('span', `status ${f.status}`, STATUS_LABEL[f.status]); }
 function renderList() {
   const list = sorted(state.facilities.filter(matches));
   const ul = $('resultList'); ul.textContent = '';
@@ -816,7 +816,7 @@ function renderList() {
     b.style.setProperty('--pin-c', CATEGORY_COLOR[f.category]);
     const icon = el('span', 'result-icon'); icon.append(iconNode(f));
     const text = el('span', 'result-text'); text.append(el('span', 'result-name', f.name));
-    const sub = el('span', 'result-sub', `${categoryLabel(f.category)} · `); sub.append(statusNode(f)); text.append(sub);
+    const sub = el('span', 'result-sub', categoryLabel(f.category) + (f.status === 'unknown' ? '' : ' · ')); sub.append(statusNode(f)); text.append(sub);
     const side = el('span', 'result-side');
     if (f.waitMinutes != null) side.append(el('span', 'wait-badge', `${f.waitMinutes}분`));
     else if (state.user) side.textContent = formatDistance(userDistance(f));
@@ -853,10 +853,16 @@ function renderDetail(f) {
   else if (dist != null) meta.push(`${formatDistance(dist)} · 직선 기준 걸어서 약 ${walkMinutes(dist)}분`);
   if (f.hours) meta.push(f.hours);
   $('detailMeta').textContent = meta.join(' · ') || (f.tags.map(t => TAG_LABEL[t]).filter(Boolean).join(' · ') || ' ');
-  $('detailStatus').textContent = STATUS_LABEL[f.status];
-  $('detailWait').textContent = f.waitMinutes != null ? `약 ${f.waitMinutes}분` : '정보 없음';
-  $('detailDistance').textContent = dist != null ? formatDistance(dist) : '내 위치 필요';
-  $('detailDescription').textContent = f.description || '시설 안내는 현장 안내판을 확인해 주세요.';
+  // 값이 없는 칸은 '정보 없음'으로 채우지 않고 숨긴다.
+  const fact = (id, v) => { $(id).textContent = v || ''; $(id).parentElement.hidden = !v; return !!v; };
+  const anyFact = [
+    fact('detailStatus', f.status !== 'unknown' ? STATUS_LABEL[f.status] : ''),
+    fact('detailWait', f.waitMinutes != null ? `약 ${f.waitMinutes}분` : ''),
+    fact('detailDistance', dist != null ? formatDistance(dist) : '')
+  ].some(Boolean);
+  $('detailStatus').closest('dl').hidden = !anyFact;
+  $('detailDescription').textContent = f.description || '';
+  $('detailDescription').hidden = !f.description;
   const img = $('detailPhoto');
   img.hidden = !f.photo; if (f.photo) { img.src = `data/${f.photo}`; img.alt = `${f.name} 사진`; }
   const svN = sv?.scenesFor(f).length || 0;

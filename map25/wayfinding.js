@@ -620,7 +620,7 @@ export function createWayfinding(ctx) {
     measure();
     gd.along = gd.live ? alongOf(ctx.user()) : 0;
     measureMarks();
-    ctx.set3d(true, false);                       // 건물은 입체로 세운다
+    // 길안내는 평면 지도로 한다(2026-12-07 대표님 결정). 3D 모델이 바탕 지도와 따로 떠 보여서다. '3D 보기'는 그대로 쓸 수 있다.
     ctx.app.classList.add('guiding');
     $('guideDest').textContent = ctx.byId(st.destId)?.name || '';
     $('guideBasis').textContent = `${r.estimated ? '[추정 경로] 포함' : r.label}${st.avoidStairs ? ' · 계단 피함' : ''}`;
