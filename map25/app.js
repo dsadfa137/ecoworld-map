@@ -268,28 +268,35 @@ function blockFeatures() {
 // 일러스트풍 배경: 브이월드 타일을 파스텔로 누르고, 공원 도형과 3D 건물을 같은 좌표 위에 올린다.
 function buildStyle() {
   const sources = { park: { type: 'geojson', data: window.ECO_PARK || { type: 'FeatureCollection', features: [] } }, blocks: { type: 'geojson', data: blockFeatures() } };
-  const layers = [{ id: 'bg', type: 'background', paint: { 'background-color': '#e3e8de' } }];
+  const layers = [{ id: 'bg', type: 'background', paint: { 'background-color': '#eef2e9' } }];
   const base = window.ECO_BASEMAP;
   if (base?.tiles?.length) {
-    sources.base = { type: 'raster', tiles: base.tiles, tileSize: 256, bounds: base.bounds, minzoom: base.minzoom || 6, maxzoom: base.maxzoom || 19, attribution: base.attribution || '' };
-    layers.push({ id: 'base', type: 'raster', source: 'base', paint: {
-      'raster-fade-duration': 0, 'raster-opacity': 1,
-      'raster-saturation': 0.45, 'raster-contrast': 0.1, 'raster-brightness-min': 0.08
-    } });
-    // 회색기를 없애고 봄 풀빛으로 전체를 물들인다.
-    layers.push({ id: 'tint', type: 'background', paint: { 'background-color': '#b9e08e', 'background-opacity': 0.26 } });
+    const raster = { type: 'raster', tileSize: 256, bounds: base.bounds, minzoom: base.minzoom || 6, maxzoom: base.maxzoom || 19, attribution: base.attribution || '' };
+    sources.base = { ...raster, tiles: base.tiles };
+    layers.push({ id: 'base', type: 'raster', source: 'base', paint: { 'raster-fade-duration': 0 } });
+    const satelliteTiles = base.tiles.filter(url => url.includes('/Base/')).map(url => url.replace('/Base/', '/Satellite/').replace(/\.png(?=$|\?)/, '.jpeg'));
+    if (satelliteTiles.length) {
+      sources.satellite = { ...raster, tiles: satelliteTiles };
+      layers.push({ id: 'satellite', type: 'raster', source: 'satellite', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 0 } });
+    }
   }
   const pastel = window.ECO_PASTEL;
   if (pastel) {
     sources.pastel = { type: 'image', url: new URL(pastel.image, location.href).href, coordinates: pastel.coordinates };
-    layers.push({ id: 'pastel', type: 'raster', source: 'pastel', paint: { 'raster-fade-duration': 0 } });
-    if (pastel.core) {  // 확대할 때 쓰는 공원 중심부 고해상도 그림
+    layers.push({ id: 'pastel', type: 'raster', source: 'pastel', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 0 } });
+    if (pastel.core) {
       sources.pastelCore = { type: 'image', url: new URL(pastel.core.image, location.href).href, coordinates: pastel.core.coordinates };
-      layers.push({ id: 'pastel-core', type: 'raster', source: 'pastelCore', minzoom: CONFIG.coreMinZoom, paint: { 'raster-fade-duration': 0 } });
+      layers.push({ id: 'pastel-core', type: 'raster', source: 'pastelCore', minzoom: CONFIG.coreMinZoom, layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 0 } });
     }
   }
+  // 기존 실측·참고 경로를 변경하지 않는다. 일반 지도에는 공원 데이터의 path만 밝게 그린다.
   const kind = k => ['==', ['get', 'kind'], k];
-  const isModel = ['==', ['get', 'model'], true];
+  layers.push(
+    { id: 'normal-plazas', type: 'fill', source: 'park', filter: kind('plaza'), paint: { 'fill-color': '#e8ebdf', 'fill-opacity': 0.8, 'fill-outline-color': '#ccd5c7' } },
+    { id: 'normal-footprints', type: 'fill', source: 'park', filter: kind('building'), paint: { 'fill-color': '#deded7', 'fill-opacity': 0.9, 'fill-outline-color': '#c7ccc4' } },
+    { id: 'normal-walk-casing', type: 'line', source: 'park', filter: kind('path'), layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#aab9a6', 'line-width': ['interpolate', ['linear'], ['zoom'], 14, 2, 17, 5.5, 20, 12] } },
+    { id: 'normal-walkway', type: 'line', source: 'park', filter: kind('path'), layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fffefa', 'line-width': ['interpolate', ['linear'], ['zoom'], 14, 1, 17, 3.5, 20, 9] } }
+  );
   layers.push(
     // 모델이 없는 건물은 벽+지붕 블록으로 세운다(blockFeatures). 정문 캐노피처럼 외곽 자료에 없던 부재도 여기에 들어간다.
     { id: 'building-3d', type: 'fill-extrusion', source: 'blocks', paint: {
@@ -592,6 +599,26 @@ function focusOutdoor() {
   map.easeTo({ center: [128.06057, 36.65340], zoom: map.getCanvas().clientWidth < 600 ? 17.65 : 18.45, pitch: CONFIG.pitch3d,
     bearing: 0, offset: [(p.left-p.right)/2, (p.top-p.bottom)/2], duration: 550 });
 }
+let backgroundMode = 'normal';
+function setBackgroundMode(next, is3d = outdoorWanted) {
+  const layerFor = { normal: 'base', satellite: 'satellite', illustration: 'pastel' };
+  const mode = next !== 'normal' && (!layerFor[next] || !map.getLayer(layerFor[next])) ? 'normal' : next;
+  backgroundMode = mode;
+  const set = (id, enabled) => {
+    if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', enabled ? 'visible' : 'none');
+  };
+  set('base', true); // 항공/그림 타일 범위 밖에서도 배경이 유지되도록 둔다.
+  set('satellite', mode === 'satellite');
+  set('pastel', mode === 'illustration');
+  set('pastel-core', mode === 'illustration');
+  for (const id of ['normal-plazas', 'normal-walk-casing', 'normal-walkway']) set(id, mode === 'normal');
+  set('normal-footprints', mode === 'normal' && !is3d);
+  set('buildings', mode === 'illustration' && !is3d);
+  const picker = $('mapBackground');
+  if (picker) picker.value = mode;
+  $('app').dataset.mapBackground = mode;
+  updatePinOffsets();
+}
 function set3d(on, animate = true) {
   outdoorWanted = on;
   if (on) startOutdoor(); else {
@@ -600,7 +627,7 @@ function set3d(on, animate = true) {
   if (on && window.ECO_LANDMARKS?.length && !map.getLayer('landmarks')) map.addLayer(landmarkLayer());
   // 그림 지도(위에서 보기)에서는 손으로 그린 건물 그림을, 입체 보기에서는 3D 모델을 쓴다.
   for (const id of ['landmarks', 'outdoor-landmarks', 'building-3d']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
-  if (map.getLayer('buildings')) map.setLayoutProperty('buildings', 'visibility', on ? 'none' : 'visible');
+  setBackgroundMode(backgroundMode, on);
   // 2.5D 도 입체 보기에서만 쓴다. 위에서 내려다보면 2.5D 는 밋밋한 흰 원판이라
   // 휴대폰 기본 화면에서 '우리 건물'로 알아보기 어렵다. 그 화면은 손으로 그린 그림이 낫다.
   // (근거: qa 캡처 w360/w390/w430 의 위에서 보기. 코디의 pitch 0 유지 권고와 다른 선택이며
@@ -987,9 +1014,10 @@ async function main() {
   let resizeTimer = 0;
   addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => setSheet(state.sheet, false), 80); });
 
-  // 기본은 손으로 그린 '그림 지도'(위에서 보기)다. 3D 모델 보기는 버튼으로 바꾼다.
-  let saved3d = false;
-  try { saved3d = localStorage.getItem('eco-view') === '3d'; } catch { /* 기본은 그림 지도 */ }
+  // 새 접속은 언제나 일반 지도 / 위에서 보기. 기존 3D·숲 링크는 명시적으로 전환한다.
+  $('mapBackground').addEventListener('change', e => {
+    if (map.loaded() || map.isStyleLoaded() || document.documentElement.dataset.ready === 'true') setBackgroundMode(e.target.value);
+  });
   $('viewToggle').addEventListener('click', () => set3d(!viewIs3d()));
   $('outdoorFocus').addEventListener('click', focusOutdoor);
   $('outdoorRetry').addEventListener('click', () => outdoorUnit ? outdoorUnit.retry() : startOutdoor());
@@ -1007,7 +1035,10 @@ async function main() {
       closeAll: () => deselect()
     });
     window.ecoWf = wf; // 디버그·검사용
-    set3d(saved3d, false);
+    $('mapBackground').querySelector('[value="satellite"]').disabled = !map.getLayer('satellite');
+    $('mapBackground').querySelector('[value="illustration"]').disabled = !map.getLayer('pastel');
+    set3d(false, false);
+    $('mapBackground').disabled = false;
     updateSky();
     fitAll(false, coreFacilities());
     updateLabels();
