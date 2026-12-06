@@ -1,8 +1,8 @@
 // 에코월드 시설 지도 — 지도 핀 선택 → 바텀시트, 확대/축소, 카테고리 필터, 핀 묶음, 내 위치
 // 데이터: data/facilities.js(window.ECO_FACILITIES) 또는 ?data=<JSON 주소>. 외부 테마파크 서버는 쓰지 않는다.
 import * as maplibregl from 'https://cdn.jsdelivr.net/npm/maplibre-gl@6.15.0/dist/maplibre-gl.mjs';
-import { createWayfinding } from './wayfinding.js?v=20261207mini';
-import { createStreetView } from './streetview.js?v=20261207mini';
+import { createWayfinding } from './wayfinding.js?v=20261207a11y';
+import { createStreetView } from './streetview.js?v=20261207a11y';
 
 const CONFIG = {
   labelMinZoom: 17,      // 이 줌 이상에서만 시설 이름 표시 (minzoom)
@@ -991,6 +991,7 @@ function locate() {
 async function main() {
   await loadData();
   renderChips(); setupFilter(); setupSheetDrag();
+  renderList(); // 지도(WebGL·타일)가 늦거나 실패해도 목록은 바로 보이게 한다 — 접근성 2026-12-07
 
   const lngs = state.facilities.map(f => f.lng), lats = state.facilities.map(f => f.lat), pad = 0.008;
   map = new maplibregl.Map({

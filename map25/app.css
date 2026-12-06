@@ -16,7 +16,7 @@ button{cursor:pointer}
 svg{width:22px;height:22px;fill:currentColor;flex:none}
 [hidden]{display:none!important}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+:focus-visible{outline:3px solid #f2b705;outline-offset:2px;box-shadow:0 0 0 5px #193b40}
 [tabindex="-1"]:focus{outline:none}
 #app{position:fixed;inset:0}
 #map{position:absolute;inset:0}
@@ -164,7 +164,7 @@ legend{font-weight:700;font-size:14px;color:var(--ink-2);padding:8px 0}
 .option input{position:absolute;opacity:0}
 .option span{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 12px;border-radius:14px;border:1.5px solid var(--line);font-weight:600}
 .option input:checked+span{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-2)}
-.option input:focus-visible+span{outline:3px solid #f2b705;outline-offset:2px}
+.option input:focus-visible+span{outline:3px solid #f2b705;outline-offset:2px;box-shadow:0 0 0 5px #193b40}
 .switch{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:600}
 .switch input{width:22px;height:22px;accent-color:var(--teal)}
 .filter-foot{display:flex;gap:10px;margin-top:8px}

@@ -659,6 +659,8 @@ export function createWayfinding(ctx) {
       ctx.set3d(gd.prev?.was3d ?? false, false);
       if (show) { ctx.showView('route'); fitRoute(); }
     }
+    // 안내를 끝내면 키보드 위치를 '안내 시작' 버튼으로 돌린다 (접근성 2026-12-07)
+    if (show) setTimeout(() => { const b = $('wfGuide'); if (b && b.offsetParent) b.focus({ preventScroll: true }); }, 0);
   }
   $('wfGuide').addEventListener('click', startGuide);
   $('wfNoStairs').addEventListener('change', e => { st.avoidStairs = e.target.checked; calculate(); });

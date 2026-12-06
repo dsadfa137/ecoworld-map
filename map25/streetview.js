@@ -81,6 +81,7 @@ export function createStreetView({ map, maplibregl, facilities, select, toast, i
     const list = scenesFor(f);
     if (!list.length) { toast('이 시설은 아직 360° 사진이 없어요.'); return; }
     st.place = f.name;
+    if ($('svViewer').hidden) st.opener = document.activeElement; // 닫을 때 돌아갈 곳
     const strip = $('svScenes'); strip.textContent = '';
     for (const s of list) {
       const b = document.createElement('button');
@@ -106,6 +107,9 @@ export function createStreetView({ map, maplibregl, facilities, select, toast, i
     document.getElementById('app').classList.remove('sv-open');
     st.here?.remove(); st.here = null;
     if (!guiding()) map.easeTo({ padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 300 });
+    const back = st.opener; st.opener = null;
+    if (back && back.isConnected && back.offsetParent) back.focus({ preventScroll: true });
+    else if (!$('svToggle').closest('[hidden]')) $('svToggle').focus({ preventScroll: true });
   }
 
   // ------------------------------------------------ 길안내 중 왼쪽 아래 작은 거리뷰
@@ -146,7 +150,7 @@ export function createStreetView({ map, maplibregl, facilities, select, toast, i
 
   $('svToggle').addEventListener('click', () => setMode(!st.mode));
   $('svClose').addEventListener('click', close);
-  $('svInfo').addEventListener('click', () => { const f = byName.get(st.place); close(); if (f) select(f.id); });
+  $('svInfo').addEventListener('click', () => { const f = byName.get(st.place); st.opener = null; close(); if (f) select(f.id); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('svViewer').hidden) { e.stopPropagation(); close(); } }, true);
 
   return { scenesFor, open, close, setMode, isOpen: () => !$('svViewer').hidden, count: groups.size };
