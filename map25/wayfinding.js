@@ -207,12 +207,93 @@ export function createWayfinding(ctx) {
       startGap: startGap > CHAIN.stubM ? startGap : 0, endGap: endGap > CHAIN.stubM ? endGap : 0 };
   }
   // 보행로·직접 기록이 없을 때만 이어 붙인 경로를 쓴다.
-  function computeRoute(o) {
+  function computeRouteOld(o) {
     refGraph = st.avoidStairs ? (refNoStairs ||= buildRefGraph(featuresNoStairs)) : refAll;
     const r = o.origin && o.destination ? W.computeRoute(o) : null;
     if (!r || r.basis !== 'straight') return r;
     const c = chainRoute(o.origin, o.destination.geometry.coordinates, o.originFeature?.properties.name, o.destination.properties.name);
     return c && c.coordinates.length > 1 ? c : r;
+  }
+
+  // ---------------------------------------------------------- 길 그물 (2026-12-07 대표님 결정)
+  // 기록된 선은 "어느 시설 전용 길"이 아니라 모두 같은 길이다. 겹친 선을 한 줄로 합친 길 그물(data/walk-network.js)에서
+  // 어디서 어디로 가든 가장 짧은 길을 찾는다. 이름 붙은 선을 먼저 쓰거나 갈아탈 때 벌점을 주지 않는다.
+  // ?net=0 이면 예전 방식(computeRouteOld)으로 계산한다 — 비교용.
+  const NET = new URLSearchParams(location.search).get('net') === '0' ? null : window.ECO_NETWORK;
+  const NETOPT = { stepM: 2, joinM: NET?.options?.joinM ?? 4.5, attachM: 45, stubM: 25 };
+  function buildNet(noStairs) {
+    const pts = [];
+    const lines = NET.lines.filter(l => !(noStairs && l.stairs));
+    lines.forEach((l, li) => {
+      const cs = l.coordinates.map(xy); let prev = -1;
+      const add = p => { pts.push({ p, line: li, edges: [] }); const i = pts.length - 1; if (prev >= 0) { const d = dist(pts[prev].p, p); pts[prev].edges.push([i, d]); pts[i].edges.push([prev, d]); } prev = i; };
+      add(cs[0]);
+      for (let i = 1; i < cs.length; i++) { const n = Math.max(1, Math.ceil(dist(cs[i - 1], cs[i]) / NETOPT.stepM)); for (let k = 1; k <= n; k++) add(mix(cs[i - 1], cs[i], k / n)); }
+    });
+    const cell = NETOPT.joinM, grid = new Map(), key = (x, y) => x + ',' + y;
+    pts.forEach((q, i) => { const k = key(Math.floor(q.p[0] / cell), Math.floor(q.p[1] / cell)); (grid.get(k) || grid.set(k, []).get(k)).push(i); });
+    const near = p => { let b = -1, bd = Infinity; pts.forEach((q, i) => { const d = dist(p, q.p); if (d < bd) { bd = d; b = i; } }); return { i: b, d: bd }; };
+    pts.forEach((q, i) => {
+      const cx = Math.floor(q.p[0] / cell), cy = Math.floor(q.p[1] / cell);
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const j of grid.get(key(cx + dx, cy + dy)) || []) {
+        if (j <= i || pts[j].line === q.line) continue;
+        const d = dist(q.p, pts[j].p);
+        if (d <= NETOPT.joinM) { q.edges.push([j, d]); pts[j].edges.push([i, d]); }
+      }
+    });
+    // 대표님이 확인한 끊긴 곳만 잇는다
+    for (const g of NET.gaps || []) if (g.approved) {
+      const a = near(xy(g.from)), b = near(xy(g.to)); if (a.i < 0 || b.i < 0 || a.i === b.i) continue;
+      const d = dist(pts[a.i].p, pts[b.i].p); pts[a.i].edges.push([b.i, d]); pts[b.i].edges.push([a.i, d]);
+    }
+    // 한 지점에서 붙을 수 있는 점: 선마다 가장 가까운 점 하나 (attachM 이내)
+    const attach = p => { const best = new Map(); pts.forEach((q, i) => { const d = dist(p, q.p); if (d <= NETOPT.attachM && d < (best.get(q.line)?.d ?? Infinity)) best.set(q.line, { i, d }); }); return [...best.values()]; };
+    return { pts, near, attach };
+  }
+  let netAll = null, netNoStairs = null;
+  function dijkstra(g, starts) {
+    const n = g.pts.length, cost = new Float64Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1);
+    const heap = [];
+    const push = x => { heap.push(x); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+    const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+    for (const st0 of starts) if (st0.d < cost[st0.i]) { cost[st0.i] = st0.d; push([st0.d, st0.i]); }
+    while (heap.length) { const [c, u] = pop(); if (c > cost[u]) continue; for (const [v, len] of g.pts[u].edges) if (c + len < cost[v]) { cost[v] = c + len; prev[v] = u; push([cost[v], v]); } }
+    return { cost, prev };
+  }
+  function netRoute(origin, target) {
+    const g = st.avoidStairs ? (netNoStairs ||= buildNet(true)) : (netAll ||= buildNet(false));
+    const O = xy(origin), T = xy(target);
+    const As = g.attach(O), Bs = g.attach(T);
+    if (!As.length || !Bs.length) return null;
+    const { cost, prev } = dijkstra(g, As);
+    const b = Bs.filter(e => Number.isFinite(cost[e.i])).sort((x, y) => cost[x.i] + x.d - (cost[y.i] + y.d))[0];
+    if (!b) return null;
+    const idx = []; for (let i = b.i; i >= 0; i = prev[i]) idx.unshift(i);
+    const a = As.find(e => e.i === idx[0]) || { d: dist(O, g.pts[idx[0]].p) };
+    const raw = idx.map(i => g.pts[i].p);
+    const keep = [raw[0]];
+    for (let k = 1; k < raw.length - 1; k++) {
+      const p0 = keep.at(-1), p1 = raw[k], p2 = raw[k + 1];
+      const cross = Math.abs((p1[0] - p0[0]) * (p2[1] - p0[1]) - (p1[1] - p0[1]) * (p2[0] - p0[0])) / (dist(p0, p2) || 1);
+      if (cross > 0.4 || dist(p0, p1) > 25) keep.push(p1);
+    }
+    if (raw.length > 1) keep.push(raw.at(-1));
+    const startGap = a.d, endGap = b.d;
+    const coordinates = [...(startGap <= NETOPT.stubM ? [origin.slice()] : []), ...keep.map(ll), ...(endGap <= NETOPT.stubM ? [target.slice()] : [])];
+    let meters = 0; for (let k = 1; k < coordinates.length; k++) meters += dist(xy(coordinates[k - 1]), xy(coordinates[k]));
+    const gaps = (startGap > NETOPT.stubM ? startGap : 0) + (endGap > NETOPT.stubM ? endGap : 0);
+    if (meters < gaps || coordinates.length < 2) return null;
+    const stairs = idx.some(i => NET.lines.filter(l => !(st.avoidStairs && l.stairs))[g.pts[i].line]?.stairs);
+    return { basis: 'walkway', label: '도보 경로', coordinates, distance: meters + gaps, chained: false, referenceNames: stairs ? ['계단'] : [], joins: 0, joinPoints: [],
+      estimated: false, estimatedM: 0, parts: [{ kind: 'recorded', coordinates }],
+      startGap: startGap > NETOPT.stubM ? startGap : 0, endGap: endGap > NETOPT.stubM ? endGap : 0 };
+  }
+  function computeRoute(o) {
+    if (NET && o.origin && o.destination) {
+      const r = netRoute(o.origin, o.destination.geometry.coordinates);
+      if (r) return r;
+    }
+    return computeRouteOld(o);
   }
 
   // ---------------------------------------------------------- 상태
@@ -235,7 +316,10 @@ export function createWayfinding(ctx) {
   function travelInfo(f) {
     if (!ctx.user()) return null;
     const d = poi(f.id); if (!d) return null;
-    return W.travelInfo({ origin: ctx.user().slice(), destination: d, originFeature: null, features, graph, xy, ll, nearest, route, outside: false });
+    const r = computeRoute({ origin: ctx.user().slice(), destination: d, originFeature: null, features, graph, xy, ll, nearest, route, outside: false });
+    if (!r) return null;
+    const minutes = Math.max(1, Math.ceil((r.basis === 'straight' ? r.distance * 1.3 : r.distance) / W.SPEED));
+    return { distance: r.distance, minutes, basis: r.basis, text: (r.basis === 'straight' ? '직선 기준 약 ' : '걸어서 약 ') + minutes + '분' };
   }
 
   // ---------------------------------------------------------- 지도에 경로 그리기
@@ -666,6 +750,6 @@ export function createWayfinding(ctx) {
 
   return { open, close, onLocation, travelInfo, isOpen: () => st.open, state: st, guide: gd, startGuide, stopGuide,
     // 검사용: 두 시설 사이 경로의 근거를 돌려준다
-    routeBetween: (a, b) => { const A = poi(a), B = poi(b); if (!A || !B) return null; const r = computeRoute({ origin: A.geometry.coordinates, destination: B, originFeature: A, features, graph, xy, ll, nearest, route, outside: false }); return r && { basis: r.basis, label: r.label, distance: Math.round(r.distance), joins: r.joins || 0, est: Math.round(r.estimatedM || 0), lines: r.referenceNames?.length || (r.basis === 'reference' ? 1 : 0), gap: Math.round((r.startGap || 0) + (r.endGap || 0)) }; },
+    routeBetween: (a, b) => { const A = poi(a), B = poi(b); if (!A || !B) return null; const r = computeRoute({ origin: A.geometry.coordinates, destination: B, originFeature: A, features, graph, xy, ll, nearest, route, outside: false }); return r && { coords: r.coordinates, basis: r.basis, label: r.label, distance: Math.round(r.distance), joins: r.joins || 0, est: Math.round(r.estimatedM || 0), lines: r.referenceNames?.length || (r.basis === 'reference' ? 1 : 0), gap: Math.round((r.startGap || 0) + (r.endGap || 0)) }; },
     refGraphSize: () => ({ points: refGraph.pts.length, lines: refGraph.names.length, joins: refGraph.pts.reduce((n, q) => n + q.edges.filter(e => e[2]).length, 0) / 2 }) };
 }
