@@ -1,0 +1,892 @@
+{
+  "version": "20261206b",
+  "origin": [
+    128.0606584926447,
+    36.65332241176445
+  ],
+  "placement_note": "항공사진·도면 기반 시안 배치. 실측 확인 전이며 길찾기 경로와 별개.",
+  "deferred": [
+    {
+      "id": "PB04",
+      "reason": "Standalone asset has no documented site location/orientation; not placed arbitrarily."
+    },
+    {
+      "id": "PB05",
+      "reason": "Detailed asset not yet made."
+    },
+    {
+      "id": "timber-balance",
+      "reason": "User confirmed absent on current site."
+    }
+  ],
+  "assets": [
+    {
+      "id": "hand-chair-bridge",
+      "name": "거인손·의자·출렁다리",
+      "url": "data/models/outdoor/hand-chair-bridge.glb",
+      "origin": [
+        128.0606584926447,
+        36.65332241176445
+      ],
+      "orientation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "boundsENU": [
+        [
+          -3.451406240463257,
+          -36.66442108154297,
+          -0.14372146129608154
+        ],
+        [
+          16.92020034790039,
+          -20.75548553466797,
+          10.762165069580078
+        ]
+      ],
+      "source_file": "giant-hand-chair-bridge-v04.glb",
+      "source_sha256": "13b1d121a534d6ede98959aa64fa27d3a99d71ef818d74fd4551c0864ca3c855",
+      "web_sha256": "11751f3eca4b59bcff5ec5ed986bab581c5a61f0c6135bf62adfbc5582980b25",
+      "source_bytes": 17413792,
+      "web_bytes": 1984160,
+      "triangles": 240754,
+      "meshes": 12,
+      "placement": "Existing 2026-11-22 aerial interpretation layout; shared label origin; not surveyed",
+      "survey_verified": false,
+      "compression": "EXT_meshopt_compression + EXT_texture_webp; geometry simplification disabled"
+    },
+    {
+      "id": "heart-yellow-rails",
+      "name": "노란 난간·봉 놀이",
+      "url": "data/models/outdoor/heart-yellow-rails.glb",
+      "origin": [
+        128.0606584926447,
+        36.65332241176445
+      ],
+      "orientation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "boundsENU": [
+        [
+          -30.076637268066406,
+          -20.669221878051758,
+          -0.02800000086426735
+        ],
+        [
+          -1.1286553144454956,
+          -0.6652268767356873,
+          2.1210999488830566
+        ]
+      ],
+      "source_file": "yellow-rails-v01.glb",
+      "source_sha256": "dd375d2cb77645328dd159c7507aeabe42b21c42c9b1876ba2a37c19a10d328d",
+      "web_sha256": "be6ee1b674dc1c33ebf4f3630923dc6d21d3c708b7676ea20ed69d17343deac8",
+      "source_bytes": 6178440,
+      "web_bytes": 1275740,
+      "triangles": 296328,
+      "meshes": 4,
+      "placement": "Existing 2026-11-22 aerial interpretation layout; shared label origin; not surveyed",
+      "survey_verified": false,
+      "compression": "EXT_meshopt_compression + EXT_texture_webp; geometry simplification disabled"
+    },
+    {
+      "id": "letters",
+      "name": "GIANT FOREST 글자",
+      "url": "data/models/outdoor/letters.glb",
+      "origin": [
+        128.0606584926447,
+        36.65332241176445
+      ],
+      "orientation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "boundsENU": [
+        [
+          -1.3024547585238384,
+          14.718033551087249,
+          0.0006002951982413407
+        ],
+        [
+          17.756403948732046,
+          44.48951294394554,
+          2.332252959020657
+        ]
+      ],
+      "source_file": "giant-forest-letters-v03.glb",
+      "source_sha256": "af51d08ff447f4a5d5b4fc4d2d2f0dd0f1ae8302cd72a3cb155d67ab923091eb",
+      "web_sha256": "ce7ae3b074f340068c52e7486ca084b3836cac13f677aaf4eb4ffb190edcb784",
+      "source_bytes": 7305424,
+      "web_bytes": 1355152,
+      "triangles": 136232,
+      "meshes": 16,
+      "placement": "20261206b: 11 independent aerial-picked centers; GIANT and FOREST in two bent rows; source geometry and dimensions preserved; unmeasured photo interpretation.",
+      "survey_verified": false,
+      "compression": "EXT_meshopt_compression + EXT_texture_webp; geometry simplification disabled",
+      "placement_reference": "data/letters-placement.json",
+      "placement_revision": "20261206b"
+    },
+    {
+      "id": "paperboat-pond",
+      "name": "종이배·연못·분수관",
+      "url": "data/models/outdoor/paperboat-pond.glb",
+      "origin": [
+        128.0606584926447,
+        36.65332241176445
+      ],
+      "orientation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "boundsENU": [
+        [
+          -62.41421890258789,
+          24.55389976501465,
+          -0.20000000298023224
+        ],
+        [
+          -13.7887601852417,
+          68.97329711914062,
+          4.400000095367432
+        ]
+      ],
+      "source_file": "paperboat-pond-v03.glb",
+      "source_sha256": "f5b8a70145bbe2421937b08674fba44f4cdd36e448899fb9c0b6d70354e64ea6",
+      "web_sha256": "a3b0ffe864d6781a64f41e388d014baf268f2714e7f985471a6236ecbc8f9445",
+      "source_bytes": 1241068,
+      "web_bytes": 269784,
+      "triangles": 47748,
+      "meshes": 27,
+      "placement": "Existing 2026-11-22 aerial interpretation layout; shared label origin; not surveyed",
+      "survey_verified": false,
+      "compression": "EXT_meshopt_compression + EXT_texture_webp; geometry simplification disabled"
+    },
+    {
+      "id": "bumpy-walk",
+      "name": "목재길·통나무 터널",
+      "url": "data/models/outdoor/bumpy-walk.glb",
+      "origin": [
+        128.0606584926447,
+        36.65332241176445
+      ],
+      "orientation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "boundsENU": [
+        [
+          -6.748167037963867,
+          -18.214353561401367,
+          -0.014999999664723873
+        ],
+        [
+          26.389556884765625,
+          -0.7388179302215576,
+          1.0953000783920288
+        ]
+      ],
+      "source_file": "bumpy-walk-v04.glb",
+      "source_sha256": "9874a3cdad0e36fcc917a336c7d4645c6bcedcc3cc1c5813e54c6b7cb8c05740",
+      "web_sha256": "34643a2b7eba12309bad353997d8f48e67a341768ab561484387fe3b9be19bc0",
+      "source_bytes": 10863224,
+      "web_bytes": 1066040,
+      "triangles": 99590,
+      "meshes": 5,
+      "placement": "Existing 2026-11-22 aerial interpretation layout; shared label origin; not surveyed",
+      "survey_verified": false,
+      "compression": "EXT_meshopt_compression + EXT_texture_webp; geometry simplification disabled"
+    },
+    {
+      "id": "stepping-stones",
+      "name": "디딤목·바위 놀이",
+      "url": "data/models/outdoor/stepping-stones.glb",
+      "origin": [
+        128.0606584926447,
+        36.65332241176445
+      ],
+      "orientation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "boundsENU": [
+        [
+          -1.0570509433746338,
+          -10.29351806640625,
+          -0.012000000104308128
+        ],
+        [
+          19.24951171875,
+          -2.9533443450927734,
+          0.3919999897480011
+        ]
+      ],
+      "source_file": "stepping-stones-v01.glb",
+      "source_sha256": "806311c225cb5c8028fa43c90767ee727603bc9315e562fde8667299fe4b1f6e",
+      "web_sha256": "ed811f77473ecaed6251657534a76ea2f6731fe1e558ec45272270533d104319",
+      "source_bytes": 9782156,
+      "web_bytes": 1057976,
+      "triangles": 45160,
+      "meshes": 38,
+      "placement": "Existing 2026-11-22 aerial interpretation layout; shared label origin; not surveyed",
+      "survey_verified": false,
+      "compression": "EXT_meshopt_compression + EXT_texture_webp; geometry simplification disabled"
+    },
+    {
+      "id": "nest",
+      "name": "둥지·알",
+      "url": "data/models/outdoor/nest.glb",
+      "origin": [
+        128.0606584926447,
+        36.65332241176445
+      ],
+      "orientation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "boundsENU": [
+        [
+          1.319108009338379,
+          -10.18210220336914,
+          -0.014028891921043396
+        ],
+        [
+          5.680891990661621,
+          -5.817897796630859,
+          1.1284795999526978
+        ]
+      ],
+      "source_file": "nest-v01.glb",
+      "source_sha256": "c3520f4ab1f4f5a99f9cff22c909018bab1b2c08161d994b222fa64c05652a9b",
+      "web_sha256": "2c31345c30ccae274aadac4aab03ce04e63baeb9ac9df64c25cdab48b0b2644c",
+      "source_bytes": 9639464,
+      "web_bytes": 953692,
+      "triangles": 135804,
+      "meshes": 154,
+      "placement": "Existing 2026-11-22 aerial interpretation layout; shared label origin; not surveyed",
+      "survey_verified": false,
+      "compression": "EXT_meshopt_compression + EXT_texture_webp; geometry simplification disabled"
+    },
+    {
+      "id": "timber-play",
+      "name": "삼각형 나무 놀이대",
+      "url": "data/models/outdoor/timber-play.glb",
+      "origin": [
+        128.0606584926447,
+        36.65332241176445
+      ],
+      "orientation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "boundsENU": [
+        [
+          13.562466621398926,
+          -23.409725189208984,
+          -0.5683299899101257
+        ],
+        [
+          23.972421646118164,
+          -12.2346830368042,
+          3.069533586502075
+        ]
+      ],
+      "source_file": "timber-play-v01.glb",
+      "source_sha256": "e3d40ac204c5065414f89a17d4920b31a91acf243236dc3b8985f67d5c78cdf3",
+      "web_sha256": "ad6c47671e0eccc1795ae1cf8733014d361a44a4e79b0666bc2264a725c6b8dd",
+      "source_bytes": 4937284,
+      "web_bytes": 1349656,
+      "triangles": 144120,
+      "meshes": 32,
+      "placement": "Existing 2026-11-22 aerial interpretation layout; shared label origin; not surveyed",
+      "survey_verified": false,
+      "compression": "EXT_meshopt_compression + EXT_texture_webp; geometry simplification disabled"
+    },
+    {
+      "id": "spider-play",
+      "name": "스파이더 로프망",
+      "url": "data/models/outdoor/spider-play.glb",
+      "origin": [
+        128.0606584926447,
+        36.65332241176445
+      ],
+      "orientation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "boundsENU": [
+        [
+          28.354820251464844,
+          -33.14387893676758,
+          -0.2531486749649048
+        ],
+        [
+          36.04518127441406,
+          -26.456119537353516,
+          0.8999999761581421
+        ]
+      ],
+      "source_file": "spider-play-v01.glb",
+      "source_sha256": "c50a0db0dd5a95dacd6f238fb9962c9a9715145336b355544b3b2f12508fce89",
+      "web_sha256": "f4667ca423c9f93ccabd71351f2528ee9fddbc2b762a4ab0ebfd3cf22a630229",
+      "source_bytes": 4797476,
+      "web_bytes": 918152,
+      "triangles": 220280,
+      "meshes": 7,
+      "placement": "Existing 2026-11-22 aerial interpretation layout; shared label origin; not surveyed",
+      "survey_verified": false,
+      "compression": "EXT_meshopt_compression + EXT_texture_webp; geometry simplification disabled"
+    },
+    {
+      "id": "giant-spider",
+      "name": "대형 거미",
+      "url": "data/models/outdoor/giant-spider.glb",
+      "origin": [
+        128.0606584926447,
+        36.65332241176445
+      ],
+      "orientation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "boundsENU": [
+        [
+          27.372610092163086,
+          -13.643461227416992,
+          0.006000000052154064
+        ],
+        [
+          37.227386474609375,
+          -4.756538391113281,
+          4.514599800109863
+        ]
+      ],
+      "source_file": "giant-spider-v01.glb",
+      "source_sha256": "fd81d9c94f0b0948b14f6a2ecef5ac07dbefdefe6798ea59a64e8d8363ac474f",
+      "web_sha256": "7d7bf45077d45ff23a356db286088229ef9ede426641a0ad6a46a54173e9729b",
+      "source_bytes": 1178356,
+      "web_bytes": 250656,
+      "triangles": 29170,
+      "meshes": 9,
+      "placement": "Existing 2026-11-22 aerial interpretation layout; shared label origin; not surveyed",
+      "survey_verified": false,
+      "compression": "EXT_meshopt_compression + EXT_texture_webp; geometry simplification disabled"
+    },
+    {
+      "id": "slides",
+      "name": "스푼·나이프 미끄럼틀",
+      "url": "data/models/outdoor/slides.glb",
+      "origin": [
+        128.0606584926447,
+        36.65332241176445
+      ],
+      "orientation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "boundsENU": [
+        [
+          36.25022506713867,
+          -46.3498420715332,
+          -0.12999999523162842
+        ],
+        [
+          61.6541633605957,
+          -24.06571388244629,
+          5.3699517250061035
+        ]
+      ],
+      "source_file": "giant-spoon-knife-slides-v01.glb",
+      "source_sha256": "0c235d9e3b35388dde6eafc12955a8735137510d83a6924044995a6f9571b07e",
+      "web_sha256": "cf92fc65e33a5b4791edab6dbed5d4fbba56882e54da87300f8bc6bdc059ffa9",
+      "source_bytes": 1896392,
+      "web_bytes": 367364,
+      "triangles": 104056,
+      "meshes": 11,
+      "placement": "Existing 2026-11-22 aerial interpretation layout; shared label origin; not surveyed",
+      "survey_verified": false,
+      "compression": "EXT_meshopt_compression + EXT_texture_webp; geometry simplification disabled"
+    },
+    {
+      "id": "zipwire",
+      "name": "키즈 짚와이어",
+      "url": "data/models/outdoor/zipwire.glb",
+      "origin": [
+        128.0606584926447,
+        36.65332241176445
+      ],
+      "orientation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "boundsENU": [
+        [
+          31.27775764465332,
+          -34.94605255126953,
+          -0.0037902407348155975
+        ],
+        [
+          48.646575927734375,
+          -18.208236694335938,
+          3.919219493865967
+        ]
+      ],
+      "source_file": "kids-zipwire-v01.glb",
+      "source_sha256": "62ce5ec15c28de9a5b997a18e5781c5724d4fe924a23a01519d2789aa8be59c0",
+      "web_sha256": "417a734e5b3a5270adc7809ff1e00007fcb24d49ee1131f28b59813f28b6f1b9",
+      "source_bytes": 1828372,
+      "web_bytes": 412288,
+      "triangles": 87984,
+      "meshes": 10,
+      "placement": "Existing 2026-11-22 aerial interpretation layout; shared label origin; not surveyed",
+      "survey_verified": false,
+      "compression": "EXT_meshopt_compression + EXT_texture_webp; geometry simplification disabled"
+    },
+    {
+      "id": "cheese",
+      "name": "치즈 한 조각",
+      "url": "data/models/outdoor/cheese.glb",
+      "origin": [
+        128.0606584926447,
+        36.65332241176445
+      ],
+      "orientation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "boundsENU": [
+        [
+          21.655864715576172,
+          -37.270877838134766,
+          0
+        ],
+        [
+          26.15585708618164,
+          -33.995445251464844,
+          2.5
+        ]
+      ],
+      "source_file": "cheese-wedge-v02.glb",
+      "source_sha256": "5c9c16d3579d013a9cb098965bc5a7575702846e96344cd8d5124bf456c1eabe",
+      "web_sha256": "2a819d1ab45be689662a6735bbb9bd56e5c2763d54e2f641516d4e25f4f7e21c",
+      "source_bytes": 1993900,
+      "web_bytes": 329724,
+      "triangles": 69790,
+      "meshes": 2,
+      "placement": "Existing 2026-11-22 aerial interpretation layout; shared label origin; not surveyed",
+      "survey_verified": false,
+      "compression": "EXT_meshopt_compression + EXT_texture_webp; geometry simplification disabled"
+    },
+    {
+      "id": "watergarden",
+      "name": "수도꼭지·물레방아·물길",
+      "url": "data/models/outdoor/watergarden.glb",
+      "origin": [
+        128.0606584926447,
+        36.65332241176445
+      ],
+      "orientation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "boundsENU": [
+        [
+          -74.82061767578125,
+          24.488239288330078,
+          -0.18000000715255737
+        ],
+        [
+          -47.5318489074707,
+          51.32160186767578,
+          3.000200033187866
+        ]
+      ],
+      "source_file": "watergarden-context-v01.glb",
+      "source_sha256": "b2b5d280bed3d4677f81a9ba55705548e68f28d1a7ed1dbeea85d141f9637394",
+      "web_sha256": "b8bb8a7d36ef19b8d1f1eabec4ce07473b1e29f5d01ee74bc7afc4fffdcec136",
+      "source_bytes": 2697020,
+      "web_bytes": 550920,
+      "triangles": 110468,
+      "meshes": 25,
+      "placement": "Existing 2026-11-22 aerial interpretation layout; shared label origin; not surveyed",
+      "survey_verified": false,
+      "compression": "EXT_meshopt_compression + EXT_texture_webp; geometry simplification disabled"
+    },
+    {
+      "id": "B01",
+      "name": "책 의자 B01",
+      "url": "data/models/outdoor/B01.glb",
+      "origin": [
+        128.0606584926447,
+        36.65332241176445
+      ],
+      "orientation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "boundsENU": [
+        [
+          -36.68743133544922,
+          20.590980529785156,
+          0.00800000037997961
+        ],
+        [
+          -34.785369873046875,
+          23.380901336669922,
+          1.4800000190734863
+        ]
+      ],
+      "source_file": "B01-revised.glb",
+      "source_sha256": "4b989eb23815785acd7e779a5fc568473ec94cd03e18e18e3d0bfe3f8dd1990f",
+      "web_sha256": "f93714a483c3c19d2e36ee8c51de4ac1578a412e098c335776fee5d3dd7d966e",
+      "source_bytes": 3660232,
+      "web_bytes": 423836,
+      "triangles": 30632,
+      "meshes": 6,
+      "placement": "Preserved existing storybook_v2 aerial/CAD frame at shared label origin; not surveyed",
+      "survey_verified": false,
+      "compression": "EXT_meshopt_compression + EXT_texture_webp; geometry simplification disabled"
+    },
+    {
+      "id": "B02",
+      "name": "책 의자 B02",
+      "url": "data/models/outdoor/B02.glb",
+      "origin": [
+        128.0606584926447,
+        36.65332241176445
+      ],
+      "orientation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "boundsENU": [
+        [
+          -34.09724044799805,
+          23.309295654296875,
+          0.00800000037997961
+        ],
+        [
+          -31.845937728881836,
+          25.702415466308594,
+          0.7567346692085266
+        ]
+      ],
+      "source_file": "B02-revised.glb",
+      "source_sha256": "9e7ff881b6bdc9d1d8eb222ed7712da9ce9f5e46776d344986dee72a9c95fff3",
+      "web_sha256": "480281a24aaad313daa00a80fe430c9ef5b9e40d4f88f96efe73af226333eb00",
+      "source_bytes": 6925164,
+      "web_bytes": 312124,
+      "triangles": 45460,
+      "meshes": 4,
+      "placement": "Preserved existing storybook_v2 aerial/CAD frame at shared label origin; not surveyed",
+      "survey_verified": false,
+      "compression": "EXT_meshopt_compression + EXT_texture_webp; geometry simplification disabled"
+    },
+    {
+      "id": "PB01",
+      "name": "말림 책판 PB01",
+      "url": "data/models/outdoor/PB01.glb",
+      "origin": [
+        128.0606584926447,
+        36.65332241176445
+      ],
+      "orientation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "boundsENU": [
+        [
+          -33.96501541137695,
+          18.003250122070312,
+          0.016527026891708374
+        ],
+        [
+          -31.212034225463867,
+          20.713851928710938,
+          1.746999979019165
+        ]
+      ],
+      "source_file": "PB01-revised.glb",
+      "source_sha256": "beac2db75c4edb98eda771551119475df2f7b76175448907491bf253ee3dbd7f",
+      "web_sha256": "4fca7bacda85d99f6fbb318bce201ba0b56c5f3d4b8e6bd2f6d0b2030e01ef12",
+      "source_bytes": 2318424,
+      "web_bytes": 92464,
+      "triangles": 14748,
+      "meshes": 2,
+      "placement": "Preserved existing storybook_v2 aerial/CAD frame at shared label origin; not surveyed",
+      "survey_verified": false,
+      "compression": "EXT_meshopt_compression + EXT_texture_webp; geometry simplification disabled"
+    },
+    {
+      "id": "PB02",
+      "name": "노란 지붕 집 판 PB02",
+      "url": "data/models/outdoor/PB02.glb",
+      "origin": [
+        128.0606584926447,
+        36.65332241176445
+      ],
+      "orientation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "boundsENU": [
+        [
+          -16.27073097229004,
+          17.96082878112793,
+          0.019999999552965164
+        ],
+        [
+          -15.333786964416504,
+          20.29526138305664,
+          1.7300000190734863
+        ]
+      ],
+      "source_file": "PB02-revised.glb",
+      "source_sha256": "12dabd719db7eb41bc9e0d46ef31a75d7621b94c54ed47febd30b8603096ac3d",
+      "web_sha256": "f70970bbff4a3350d6dc5fd12fc6077ee7d19dadd4ecf57ce4db3c816eea6470",
+      "source_bytes": 5455092,
+      "web_bytes": 791592,
+      "triangles": 94344,
+      "meshes": 16,
+      "placement": "Preserved existing storybook_v2 aerial/CAD frame at shared label origin; not surveyed",
+      "survey_verified": false,
+      "compression": "EXT_meshopt_compression + EXT_texture_webp; geometry simplification disabled"
+    },
+    {
+      "id": "PB03",
+      "name": "두 구멍 나무 판 PB03",
+      "url": "data/models/outdoor/PB03.glb",
+      "origin": [
+        128.0606584926447,
+        36.65332241176445
+      ],
+      "orientation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "boundsENU": [
+        [
+          -17.653995513916016,
+          27.719314575195312,
+          0
+        ],
+        [
+          -15.655627250671387,
+          29.817611694335938,
+          1.93092942237854
+        ]
+      ],
+      "source_file": "PB03-revised.glb",
+      "source_sha256": "e2daaf0b0bf85e366b04784189fcb989ae44a62bb5e41e0c0b3e0cb0602cbf11",
+      "web_sha256": "03acc9021c41fea7675e433639ec3f7d1bf1d31df4214fdd8f820151590150e1",
+      "source_bytes": 1081576,
+      "web_bytes": 202248,
+      "triangles": 30264,
+      "meshes": 4,
+      "placement": "Preserved existing storybook_v2 aerial/CAD frame at shared label origin; not surveyed",
+      "survey_verified": false,
+      "compression": "EXT_meshopt_compression + EXT_texture_webp; geometry simplification disabled"
+    },
+    {
+      "id": "FP01",
+      "name": "파란 책·다리 FP01 (기본형)",
+      "url": "data/models/outdoor/FP01.glb",
+      "origin": [
+        128.0606584926447,
+        36.65332241176445
+      ],
+      "orientation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "boundsENU": [
+        [
+          -19.98141860961914,
+          8.521756172180176,
+          0
+        ],
+        [
+          -16.916221618652344,
+          12.893691062927246,
+          2.25
+        ]
+      ],
+      "source_file": "FP01-existing.glb",
+      "source_sha256": "53f7298ef23d7d4280aa4fddedabde381f8bd4ed3f36d7281634a56ad658f66b",
+      "web_sha256": "5037aad2e0db6ba4bb6d86a66b408f056c9e2bcd6e9145a53c6f0eeb5e3ca48d",
+      "source_bytes": 6168,
+      "web_bytes": 7884,
+      "triangles": 40,
+      "meshes": 5,
+      "placement": "Preserved existing storybook_v2 aerial/CAD frame at shared label origin; not surveyed",
+      "survey_verified": false,
+      "compression": "EXT_meshopt_compression + EXT_texture_webp; geometry simplification disabled"
+    },
+    {
+      "id": "storybook-detail",
+      "name": "동화집·동물 H01/H02·A01~A03",
+      "url": "data/models/outdoor/storybook-detail.glb",
+      "origin": [
+        128.0606584926447,
+        36.65332241176445
+      ],
+      "orientation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "boundsENU": [
+        [
+          -28.283611297607422,
+          15.120344161987305,
+          -0.1550000011920929
+        ],
+        [
+          -18.637378692626953,
+          29.878210067749023,
+          4.571452617645264
+        ]
+      ],
+      "source_file": "storybook-animals-v10.glb",
+      "source_sha256": "c82a01ea706fa9495b5ad8523af00929ef40829aefe004ee1822c75e5b493b46",
+      "web_sha256": "f0846053032c3f94520e75893f633852a30ac6b01e624d62ef776c3f691664ee",
+      "source_bytes": 3310004,
+      "web_bytes": 679348,
+      "triangles": 143584,
+      "meshes": 33,
+      "placement": "Rigid two-house alignment to prior aerial interpretation, scale=1; no field survey; placement approximate",
+      "survey_verified": false,
+      "alignment_residual_m": [
+        0.12030855473254143,
+        0.1203067595511375
+      ],
+      "alignment_anchor_count": 2,
+      "compression": "EXT_meshopt_compression + EXT_texture_webp; geometry simplification disabled"
+    }
+  ]
+}
