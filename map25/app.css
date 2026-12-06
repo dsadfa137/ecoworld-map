@@ -350,3 +350,12 @@ legend{font-weight:700;font-size:14px;color:var(--ink-2);padding:8px 0}
   .detail-actions button svg{width:20px;height:20px}
 }
 a.sv-info{display:inline-flex;align-items:center;text-decoration:none}
+/* 길안내 중 왼쪽 아래 작은 거리뷰 */
+.sv-mini{position:absolute;z-index:41;left:10px;bottom:calc(var(--guide-h,150px) + 22px + env(safe-area-inset-bottom,0px));width:112px;padding:0;border:2px solid #fff;border-radius:14px;overflow:hidden;background:#111;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.35);text-align:left;cursor:pointer}
+.sv-mini[hidden]{display:none}
+.sv-mini img{display:block;width:100%;height:78px;object-fit:cover;background:#333}
+.sv-mini-cap{position:absolute;left:6px;top:6px;padding:2px 6px;border-radius:8px;background:rgba(31,111,235,.92);font-size:11px;line-height:1.3;white-space:nowrap}
+.sv-mini-name{display:block;padding:4px 7px 5px;font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv-mini:focus-visible{outline:3px solid #ffd43b;outline-offset:2px}
+.sv-open .sv-mini{display:none}
+@media (min-width:900px){.sv-mini{width:170px;bottom:28px;left:24px}.sv-mini img{height:112px}}

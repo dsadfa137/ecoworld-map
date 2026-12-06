@@ -534,7 +534,14 @@ export function createWayfinding(ctx) {
   }
   const minutesOf = m => Math.max(1, Math.ceil(m / W.SPEED));
   const clock = ms => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  // 안내 위치를 알린다 — 작은 거리뷰(streetview.js)가 받아 가장 가까운 360 장면을 띄운다.
+  function emitGuide() {
+    const pos = gd.live && ctx.user() ? ctx.user().slice() : pointAt(gd.along);
+    const ahead = pointAt(Math.min(gd.total, gd.along + 40));
+    dispatchEvent(new CustomEvent('eco-guide', { detail: { on: true, pos, ahead } }));
+  }
   function guideText() {
+    if (gd.on) emitGuide();
     const remain = Math.max(0, gd.total - gd.along);
     const near = remain < 8;
     // 아래 띠: 남은 시간 · 도착 예정 시각 · 남은 거리 · 진행 막대
@@ -644,6 +651,7 @@ export function createWayfinding(ctx) {
     if (canSpeak) speechSynthesis.cancel();
     gd.marker?.remove(); gd.marker = null;
     ctx.app.classList.remove('guiding');
+    dispatchEvent(new CustomEvent('eco-guide', { detail: { on: false } }));
     $('guideChip').hidden = true; $('guideBar').hidden = true; $('guideTurn').hidden = true; $('guideAlert').hidden = true;
     if (restore) {
       map.stop();

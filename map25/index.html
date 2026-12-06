@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#12675e">
 <title>에코월드 시설 지도</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@6.15.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="app.css?v=20261207sv6">
+<link rel="stylesheet" href="app.css?v=20261207mini2">
 <style>
 .map-controls{align-items:flex-end}
 .topbar .map-background{min-height:44px;max-width:96px;padding:0 7px;border:1px solid #d5dfd8;border-radius:12px;background:#fff;color:#193b40;box-shadow:var(--shadow-sm);font:700 12px system-ui,sans-serif}
@@ -78,6 +78,12 @@
     <button id="svToggle" class="sv-toggle" type="button" aria-pressed="false" aria-label="거리뷰 보기" title="360° 거리뷰">360°</button>
     <button id="resetView" type="button" aria-label="전체 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v2H6v4H4V4Zm10 0h6v6h-2V6h-4V4ZM4 14h2v4h4v2H4v-6Zm14 0h2v6h-6v-2h4v-4Z"/></svg></button>
   </div>
+
+  <button id="svMini" class="sv-mini" type="button" hidden>
+    <img id="svMiniImg" alt="">
+    <span class="sv-mini-cap"><b>거리뷰</b> <span id="svMiniDist"></span></span>
+    <span id="svMiniName" class="sv-mini-name"></span>
+  </button>
 
   <section id="svViewer" class="sv-viewer" hidden aria-label="360° 거리뷰">
     <div class="sv-head">
@@ -266,6 +272,6 @@
 <script src="data/streetview.js?v=20261207sv"></script>
 <script src="data/wayfinding-core.js?v=20261102f"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
-<script type="module" src="app.js?v=20261207-sv6"></script>
+<script type="module" src="app.js?v=20261207-mini"></script>
 </body>
 </html>

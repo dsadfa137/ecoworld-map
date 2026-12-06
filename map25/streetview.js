@@ -15,6 +15,8 @@ export function createStreetView({ map, maplibregl, facilities, select, toast, i
   }
   const st = { mode: false, pins: [], here: null, place: null, scene: null };
 
+  const guiding = () => document.getElementById('app').classList.contains('guiding');
+  const thumbOf = s => `${DATA.thumbBase}panos/${s.id.replace('scene_', '')}.tiles/thumb.jpg`;
   const scenesFor = f => (f && groups.get(f.name)) || [];
   const sceneUrl = s => `${DATA.base}?startscene=${encodeURIComponent(s.id)}`;
   const posOf = (s, f) => (s.lng != null ? [s.lng, s.lat] : [f.lng, f.lat]);
@@ -68,6 +70,7 @@ export function createStreetView({ map, maplibregl, facilities, select, toast, i
     const pos = posOf(scene, f);
     markHere(pos);
     const vh = window.innerHeight;
+    if (guiding()) return;            // 길안내 중에는 안내 카메라를 그대로 둔다
     map.easeTo({ center: pos, zoom: Math.max(map.getZoom(), 17), duration: 450,
       padding: isDesktop()
         ? { top: 40, bottom: 40, left: Math.round((document.getElementById('sheet')?.getBoundingClientRect().right || 0) + 24), right: Math.round(window.innerWidth * 0.55 + 24) }
@@ -83,7 +86,7 @@ export function createStreetView({ map, maplibregl, facilities, select, toast, i
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'sv-chip'; b.dataset.id = s.id;
       const img = document.createElement('img');
-      img.src = `${DATA.thumbBase}panos/${s.id.replace('scene_', '')}.tiles/thumb.jpg`; img.alt = ''; img.loading = 'lazy';
+      img.src = thumbOf(s); img.alt = ''; img.loading = 'lazy';
       const t = document.createElement('span'); t.textContent = s.title;
       b.append(img, t);
       b.addEventListener('click', () => show(s));
@@ -102,8 +105,44 @@ export function createStreetView({ map, maplibregl, facilities, select, toast, i
     $('svFrame').src = 'about:blank';
     document.getElementById('app').classList.remove('sv-open');
     st.here?.remove(); st.here = null;
-    map.easeTo({ padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 300 });
+    if (!guiding()) map.easeTo({ padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 300 });
   }
+
+  // ------------------------------------------------ 길안내 중 왼쪽 아래 작은 거리뷰
+  // 지금 위치(또는 40m 앞)에서 가장 가까운 360 장면을 작게 띄운다. 항공뷰는 길 위 사진이 없을 때만 쓴다.
+  const MINI_MAX = 150; // m — 이보다 멀면 띄우지 않는다
+  const meters = (a, b) => {
+    const k = Math.PI / 180, x = (b[0] - a[0]) * Math.cos((a[1] + b[1]) / 2 * k), y = b[1] - a[1];
+    return Math.hypot(x, y) * k * 6371000;
+  };
+  const allScenes = [...groups.values()].flat().map(s => ({ s, pos: posOf(s, byName.get(s.place)) }));
+  function nearestScene(pos, ahead) {
+    let best = null;
+    for (const c of allScenes) {
+      const d = Math.min(meters(pos, c.pos), ahead ? meters(ahead, c.pos) + 10 : Infinity);
+      const score = d + (c.s.aerial ? 60 : 0);   // 길 위 사진을 먼저
+      if (d <= MINI_MAX && (!best || score < best.score)) best = { ...c, d: meters(pos, c.pos), score };
+    }
+    return best;
+  }
+  function updateMini(e) {
+    const mini = $('svMini');
+    const g = e.detail;
+    if (!g?.on) { mini.hidden = true; st.mini = null; return; }
+    const hit = nearestScene(g.pos, g.ahead);
+    if (!hit) { mini.hidden = true; st.mini = null; return; }
+    const dist = hit.d < 15 ? '이 근처' : `약 ${Math.round(hit.d / 10) * 10}m`;
+    if (st.mini?.s.id !== hit.s.id) {
+      $('svMiniImg').src = thumbOf(hit.s);
+      $('svMiniName').textContent = hit.s.title;
+    }
+    $('svMiniDist').textContent = dist;
+    mini.setAttribute('aria-label', `거리뷰 크게 보기: ${hit.s.title}, ${dist}`);
+    st.mini = hit;
+    mini.hidden = false;
+  }
+  addEventListener('eco-guide', updateMini);
+  $('svMini').addEventListener('click', () => { if (st.mini) open(byName.get(st.mini.s.place), st.mini.s.id); });
 
   $('svToggle').addEventListener('click', () => setMode(!st.mode));
   $('svClose').addEventListener('click', close);
