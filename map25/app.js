@@ -2,6 +2,7 @@
 // 데이터: data/facilities.js(window.ECO_FACILITIES) 또는 ?data=<JSON 주소>. 외부 테마파크 서버는 쓰지 않는다.
 import * as maplibregl from 'https://cdn.jsdelivr.net/npm/maplibre-gl@6.15.0/dist/maplibre-gl.mjs';
 import { createWayfinding } from './wayfinding.js?v=20261206nav';
+import { createStreetView } from './streetview.js?v=20261207sv6';
 
 const CONFIG = {
   labelMinZoom: 17,      // 이 줌 이상에서만 시설 이름 표시 (minzoom)
@@ -41,7 +42,7 @@ const state = {
   category: 'all', query: '', tags: new Set(), onlyOpen: false, onlyWait: false, sort: 'name',
   selected: null, user: null, sheet: 'collapsed', view: 'list'
 };
-let map, userMarker = null, wf = null, userAccuracy = null;
+let map, userMarker = null, wf = null, sv = null, userAccuracy = null;
 let outdoorUnit = null, outdoorStarting = null, outdoorWanted = false;
 const pins = new Map();           // facilMappCd → { marker, el }
 let clusterMarkers = [];
@@ -858,6 +859,9 @@ function renderDetail(f) {
   $('detailDescription').textContent = f.description || '시설 안내는 현장 안내판을 확인해 주세요.';
   const img = $('detailPhoto');
   img.hidden = !f.photo; if (f.photo) { img.src = `data/${f.photo}`; img.alt = `${f.name} 사진`; }
+  const svN = sv?.scenesFor(f).length || 0;
+  $('actionStreetView').hidden = !svN;
+  $('actionStreetView').setAttribute('aria-label', `${f.name} 360° 거리뷰 ${svN}장면 보기`);
   d.scrollTop = 0;
 }
 function showView(view) {
@@ -1026,6 +1030,7 @@ async function main() {
   $('detailBack').addEventListener('click', () => { deselect(); setSheet('half'); });
   $('detailClose').addEventListener('click', () => deselect());
   $('actionRoute').addEventListener('click', () => { if (state.selected) wf?.open(state.selected); });
+  $('actionStreetView').addEventListener('click', () => { const f = byId(state.selected); if (f) sv?.open(f); });
   $('actionCenter').addEventListener('click', () => { const f = byId(state.selected); if (f) { setSheet('collapsed'); focusOn([f.lng, f.lat], Math.max(map.getZoom(), CONFIG.detailZoom), 500); } });
   $('actionShare').addEventListener('click', async () => {
     const f = byId(state.selected); if (!f) return;
@@ -1078,6 +1083,9 @@ async function main() {
       closeAll: () => deselect()
     });
     window.ecoWf = wf; // 디버그·검사용
+    sv = createStreetView({ map, maplibregl, facilities: state.facilities, toast, isDesktop, setSheet: n => setSheet(n), select: id => select(id) });
+    window.ecoSv = sv;
+    if (state.selected) renderDetail(byId(state.selected));
     $('mapBackground').querySelector('[value="satellite"]').disabled = !map.getLayer('satellite');
     $('mapBackground').querySelector('[value="illustration"]').disabled = !map.getLayer('pastel');
     set3d(false, false);

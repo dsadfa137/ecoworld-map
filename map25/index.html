@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#12675e">
 <title>에코월드 시설 지도</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@6.15.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="app.css?v=20261206nav2">
+<link rel="stylesheet" href="app.css?v=20261207sv6">
 <style>
 .map-controls{align-items:flex-end}
 .topbar .map-background{min-height:44px;max-width:96px;padding:0 7px;border:1px solid #d5dfd8;border-radius:12px;background:#fff;color:#193b40;box-shadow:var(--shadow-sm);font:700 12px system-ui,sans-serif}
@@ -75,8 +75,21 @@
     <button id="locateButton" type="button" aria-label="내 위치 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2h2v2.1A8 8 0 0 1 19.9 11H22v2h-2.1A8 8 0 0 1 13 19.9V22h-2v-2.1A8 8 0 0 1 4.1 13H2v-2h2.1A8 8 0 0 1 11 4.1V2Zm1 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12Zm0 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z"/></svg></button>
     <button id="viewToggle" class="view-toggle" type="button" aria-pressed="false" aria-label="입체 보기(3D)로 바꾸기">3D</button>
     <button id="outdoorFocus" class="outdoor-focus" type="button" aria-label="야외시설 3D 보기" title="야외시설 3D 보기">숲</button>
+    <button id="svToggle" class="sv-toggle" type="button" aria-pressed="false" aria-label="거리뷰 보기" title="360° 거리뷰">360°</button>
     <button id="resetView" type="button" aria-label="전체 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v2H6v4H4V4Zm10 0h6v6h-2V6h-4V4ZM4 14h2v4h4v2H4v-6Zm14 0h2v6h-6v-2h4v-4Z"/></svg></button>
   </div>
+
+  <section id="svViewer" class="sv-viewer" hidden aria-label="360° 거리뷰">
+    <div class="sv-head">
+      <div class="sv-titles"><p class="sv-kicker">360° 거리뷰 · <span id="svPlace"></span></p><h2 id="svTitle"></h2></div>
+      <a id="svFull" class="sv-info" href="#" target="_blank" rel="noopener" aria-label="360° 사진 크게 보기(새 창)">크게</a>
+      <button id="svInfo" type="button" class="sv-info">시설 정보</button>
+      <button id="svClose" type="button" class="sv-close" aria-label="거리뷰 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4 6.4 5Z"/></svg></button>
+    </div>
+    <div class="sv-stage"><iframe id="svFrame" title="360° 거리뷰 사진" allow="fullscreen; gyroscope; accelerometer" referrerpolicy="no-referrer"></iframe><p class="sv-loading">360° 사진을 불러오는 중… (처음엔 10초쯤 걸릴 수 있어요)</p></div>
+    <div id="svScenes" class="sv-scenes" aria-label="이 시설의 다른 장면"></div>
+    <p class="sv-note">사진: 에코월드 360 투어 · 손가락으로 끌어 둘러보세요. 촬영 시점과 현재 모습은 다를 수 있어요.</p>
+  </section>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   <div class="outdoor-notice"><span id="outdoorStatus" role="status" aria-live="polite" hidden></span><button id="outdoorRetry" type="button" hidden>다시 불러오기</button></div>
@@ -127,6 +140,7 @@
       </div>
       <div class="detail-actions">
         <button id="actionRoute" type="button" class="accent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3a3 3 0 0 1 1 5.8V11h5V8.8a3 3 0 1 1 2 0V11a2 2 0 0 1-2 2H6v2.2a3 3 0 1 1-2 0V8.8A3 3 0 0 1 5 3Z"/></svg><span>길찾기</span></button>
+        <button id="actionStreetView" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c5 0 9 3.1 9 7s-4 7-9 7-9-3.1-9-7 4-7 9-7Zm0 2c-3.9 0-7 2.2-7 5s3.1 5 7 5 7-2.2 7-5-3.1-5-7-5Zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z"/></svg><span>거리뷰</span></button>
         <button id="actionCenter" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7Zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg><span>지도에서 보기</span></button>
         <button id="actionShare" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 3a3 3 0 1 1-2.8 4.1L9 10.4a3 3 0 0 1 0 3.2l6.2 3.3A3 3 0 1 1 14.4 19L8 15.6a3 3 0 1 1 0-7.2L14.4 5A3 3 0 0 1 18 3Z"/></svg><span>공유</span></button>
       </div>
@@ -249,8 +263,9 @@
 <script src="data/building-style.js?v=20261114a"></script>
 <script src="data/estimated-paths.js?v=20261113g"></script>
 <script src="data/ecotown-walkways.js?v=20261206a"></script>
+<script src="data/streetview.js?v=20261207sv"></script>
 <script src="data/wayfinding-core.js?v=20261102f"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
-<script type="module" src="app.js?v=20261207-normal-walk"></script>
+<script type="module" src="app.js?v=20261207-sv6"></script>
 </body>
 </html>
