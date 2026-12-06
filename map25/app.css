@@ -268,3 +268,9 @@ legend{font-weight:700;font-size:14px;color:var(--ink-2);padding:8px 0}
 
 .wf-basis.estimated{background:#7048e8}
 .wf-est{background:#f1edff;border:1px solid #d0bfff;border-radius:12px;padding:10px 12px;color:#4c2fb5}
+/* Outdoor assets keep their own photo/CAD placement and original paint. */
+.outdoor-focus{font-weight:800;color:#12675e}
+.outdoor-notice{position:absolute;z-index:4;left:12px;top:132px;max-width:calc(100% - 90px);pointer-events:none;font-size:12px}
+.outdoor-notice span,.outdoor-notice button{background:rgba(255,255,255,.95);border:1px solid #c5d9cf;border-radius:12px;padding:7px 10px;box-shadow:0 2px 8px #153e2720}
+.outdoor-notice button{pointer-events:auto;margin-left:4px;color:#12675e}
+@media(min-width:900px){.outdoor-notice{left:auto;right:76px;top:20px}}

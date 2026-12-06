@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#12675e">
 <title>에코월드 시설 지도</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@6.15.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="app.css?v=20261113g">
+<link rel="stylesheet" href="app.css?v=20261206a">
 </head>
 <body>
 <div id="app">
@@ -40,10 +40,12 @@
     </div>
     <button id="locateButton" type="button" aria-label="내 위치 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2h2v2.1A8 8 0 0 1 19.9 11H22v2h-2.1A8 8 0 0 1 13 19.9V22h-2v-2.1A8 8 0 0 1 4.1 13H2v-2h2.1A8 8 0 0 1 11 4.1V2Zm1 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12Zm0 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z"/></svg></button>
     <button id="viewToggle" class="view-toggle" type="button" aria-pressed="false" aria-label="입체 보기(3D)로 바꾸기">3D</button>
+    <button id="outdoorFocus" class="outdoor-focus" type="button" aria-label="야외시설 3D 보기" title="야외시설 3D 보기">숲</button>
     <button id="resetView" type="button" aria-label="전체 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v2H6v4H4V4Zm10 0h6v6h-2V6h-4V4ZM4 14h2v4h4v2H4v-6Zm14 0h2v6h-6v-2h4v-4Z"/></svg></button>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div class="outdoor-notice"><span id="outdoorStatus" role="status" aria-live="polite" hidden></span><button id="outdoorRetry" type="button" hidden>다시 불러오기</button></div>
 
   <!-- 바텀시트: 목록 보기 / 시설 상세 -->
   <section id="sheet" class="sheet" data-state="collapsed" aria-label="시설 목록">
@@ -194,6 +196,6 @@
 <script src="data/estimated-paths.js?v=20261113g"></script>
 <script src="data/wayfinding-core.js?v=20261102f"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
-<script type="module" src="app.js?v=20261114a"></script>
+<script type="module" src="app.js?v=20261206a"></script>
 </body>
 </html>

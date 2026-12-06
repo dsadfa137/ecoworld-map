@@ -42,6 +42,7 @@ const state = {
   selected: null, user: null, sheet: 'collapsed', view: 'list'
 };
 let map, userMarker = null, wf = null, userAccuracy = null;
+let outdoorUnit = null, outdoorStarting = null, outdoorWanted = false;
 const pins = new Map();           // facilMappCd → { marker, el }
 let clusterMarkers = [];
 
@@ -551,10 +552,54 @@ async function start25D() {
 
 // 입체 보기 ↔ 위에서 보기
 const viewIs3d = () => map.getPitch() > 5;
+async function startOutdoor() {
+  if (outdoorUnit) { outdoorUnit.setVisible(outdoorWanted); return; }
+  if (outdoorStarting) return outdoorStarting;
+  outdoorStarting = (async () => {
+    try {
+      const [mod, response] = await Promise.all([
+        import('./outdoor.js?v=20261206a'), fetch('data/outdoor-landmarks.json?v=20261206a')
+      ]);
+      if (!response.ok) throw new Error('야외시설 목록 HTTP ' + response.status);
+      const manifest = await response.json();
+      outdoorUnit = mod.createOutdoorLayer({ map, maplibregl, manifest,
+        onStateChange(s) {
+          const status = $('outdoorStatus');
+          status.hidden = !s.visible;
+          status.dataset.loaded = s.loaded; status.dataset.failed = s.failed;
+          status.dataset.total = s.total; status.dataset.pending = s.pending;
+          status.textContent = s.failed
+            ? `야외시설 ${s.loaded}/${s.total} · 일부 불러오기 실패`
+            : s.loaded < s.total ? `야외시설을 불러오는 중 ${s.loaded}/${s.total}`
+            : '야외시설 3D · 사진 기준 배치';
+          $('outdoorRetry').hidden = !s.failed || !s.visible;
+        }
+      });
+      map.addLayer(outdoorUnit.layer);
+      outdoorUnit.setVisible(outdoorWanted);
+    } catch (err) {
+      console.warn('야외시설을 준비하지 못했습니다.', err);
+      $('outdoorStatus').hidden = !outdoorWanted;
+      $('outdoorStatus').textContent = '야외시설을 불러오지 못했어요';
+      $('outdoorRetry').hidden = !outdoorWanted;
+    } finally { outdoorStarting = null; }
+  })();
+  return outdoorStarting;
+}
+function focusOutdoor() {
+  deselect(); setSheet('collapsed', false); set3d(true, false);
+  const p = cameraPadding();
+  map.easeTo({ center: [128.06057, 36.65340], zoom: map.getCanvas().clientWidth < 600 ? 17.65 : 18.45, pitch: CONFIG.pitch3d,
+    bearing: 0, offset: [(p.left-p.right)/2, (p.top-p.bottom)/2], duration: 550 });
+}
 function set3d(on, animate = true) {
+  outdoorWanted = on;
+  if (on) startOutdoor(); else {
+    outdoorUnit?.setVisible(false); $('outdoorStatus').hidden = true; $('outdoorRetry').hidden = true;
+  }
   if (on && window.ECO_LANDMARKS?.length && !map.getLayer('landmarks')) map.addLayer(landmarkLayer());
   // 그림 지도(위에서 보기)에서는 손으로 그린 건물 그림을, 입체 보기에서는 3D 모델을 쓴다.
-  for (const id of ['landmarks', 'building-3d']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
+  for (const id of ['landmarks', 'outdoor-landmarks', 'building-3d']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
   if (map.getLayer('buildings')) map.setLayoutProperty('buildings', 'visibility', on ? 'none' : 'visible');
   // 2.5D 도 입체 보기에서만 쓴다. 위에서 내려다보면 2.5D 는 밋밋한 흰 원판이라
   // 휴대폰 기본 화면에서 '우리 건물'로 알아보기 어렵다. 그 화면은 손으로 그린 그림이 낫다.
@@ -946,6 +991,8 @@ async function main() {
   let saved3d = false;
   try { saved3d = localStorage.getItem('eco-view') === '3d'; } catch { /* 기본은 그림 지도 */ }
   $('viewToggle').addEventListener('click', () => set3d(!viewIs3d()));
+  $('outdoorFocus').addEventListener('click', focusOutdoor);
+  $('outdoorRetry').addEventListener('click', () => outdoorUnit ? outdoorUnit.retry() : startOutdoor());
 
   setSheet('collapsed', false);
   map.once('load', async () => {
@@ -970,6 +1017,7 @@ async function main() {
     document.documentElement.dataset.ready = 'true';
     // 2.5D 는 지도가 다 뜬 뒤에 따로 불러온다. await 하지 않으므로 여기까지의 동작을 늦추지 않는다.
     start25D();
+    if (new URLSearchParams(location.search).get('outdoor') === '1') focusOutdoor();
   });
 }
 main().catch(err => { console.error(err); toast('시설 정보를 불러오지 못했어요. 새로고침해 주세요.', 8000); });
